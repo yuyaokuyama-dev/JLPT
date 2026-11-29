@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f0336b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="JLPT Study">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<title>JLPT N5 Study</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>html{color-scheme:light dark}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+<style>
+/* VOICE everyday (study)
+   IDEA a JLPT mark sheet and a kanji practice square: answers are bubbles you fill in
+   PICTURE the study card itself, one big character sitting in a practice square with guide lines
+   COLOUR pop: warm cream ground, hot pink lead, sunny yellow, turquoise and violet working colours
+   TYPE Zen Kaku Gothic New + Klee One for the characters being studied
+   LAYOUT laptop: red title band, then card (wide) beside the progress sheet; phone: title, tabs, card, progress */
+:root{color-scheme:light dark;--bg:light-dark(#fff8e6,#1a1533);--ink:light-dark(#2b2350,#f6f1ff);--shu:light-dark(#f0336b,#ff7aa2);--band:light-dark(#f0336b,#c22a63);--pale:light-dark(#ffe1ea,#3b2040);--line:light-dark(#ffb0c6,#5d4380);--muted:light-dark(#655d85,#bdb4dc);--ok:light-dark(#0a9d86,#3fe0c5);--card:light-dark(#ffffff,#251e45);--sun:#ffd23f;--sky:light-dark(#12b5c9,#4fd6e6);--vio:light-dark(#6a48f2,#9d86ff)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.gut{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1100px;margin:0 auto}
+header{background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:18px}
+header .in{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(30px,5vw,44px);font-weight:900;line-height:1.05;letter-spacing:-.02em;margin:0}
+h1 small{display:block;font-size:15px;font-weight:400;letter-spacing:0;margin-top:6px;opacity:.92}
+.stats{display:flex;gap:22px}
+.stats b{display:block;color:var(--sun);font-size:26px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+.stats span{font-size:14px;font-weight:700}
+main{padding-block:18px 40px}
+.tabs,.decks{display:flex;flex-wrap:wrap;gap:8px}
+.decks{margin-top:10px}
+button{font:inherit;color:inherit;cursor:pointer;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);padding:9px 16px;min-height:44px;line-height:1.2;box-shadow:0 3px 0 var(--line)}
+button small{display:block;font-size:13px;color:var(--muted)}
+button:hover{border-color:var(--shu)}
+button:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+button:active{transform:translateY(3px);box-shadow:none}
+.decks button[aria-pressed=true]{background:var(--sky);border-color:var(--sky);box-shadow:0 3px 0 color-mix(in srgb,var(--sky) 60%,#000)}
+.tabs button[aria-pressed=true]{box-shadow:0 3px 0 color-mix(in srgb,var(--shu) 60%,#000)}
+button[aria-pressed=true]{background:var(--shu);border-color:var(--shu);color:light-dark(#fff,#1a0f0d);font-weight:700}
+button[aria-pressed=true] small{color:inherit}
+.work{display:grid;gap:22px;margin-top:16px}
+@media(min-width:860px){.work{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:22px;padding:18px;text-align:center;box-shadow:0 7px 0 var(--sun)}
+.meta{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted);text-align:left}
+.sq{position:relative;margin:12px auto;width:min(100%,340px);aspect-ratio:1;border:3px solid var(--shu);border-radius:16px;display:grid;place-items:center;background:linear-gradient(var(--line),var(--line)) 50% 0/1px 100% no-repeat,linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat,var(--card);cursor:pointer;padding:10px}
+.sq.wide{aspect-ratio:auto;min-height:150px;width:100%;background:var(--card)}
+.big{font-family:"Klee One","Zen Kaku Gothic New",serif;font-weight:600;line-height:1.15;overflow-wrap:anywhere}
+.nw{white-space:nowrap;overflow-wrap:normal}
+.sent{font-size:clamp(21px,3.4vw,27px);font-weight:700;line-height:1.5}
+.sent u{text-decoration:none;color:var(--shu);border-bottom:3px solid var(--shu);padding:0 .15em}
+.ask{font-size:17px;font-weight:700;margin:4px 0}
+.sub{color:var(--muted);font-size:15px;min-height:1.5em}
+.back{font-size:22px;font-weight:700}
+.back em{display:block;font-style:normal;font-weight:400;font-size:17px;color:var(--muted)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}
+.opts{display:grid;gap:10px;margin-top:14px;text-align:left}
+@media(min-width:520px){.opts{grid-template-columns:1fr 1fr}}
+.opt{background:var(--card);display:flex;align-items:center;gap:12px;border-radius:14px;font-size:18px;padding:10px 14px}
+.opt i{flex:none;width:34px;height:22px;border:1.5px solid var(--shu);border-radius:50%;font:700 13px/19px "Zen Kaku Gothic New",sans-serif;text-align:center;color:var(--shu)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opt.right i{background:var(--ok);border-color:var(--ok);color:var(--card)}
+.opt.wrong{border-color:var(--shu);background:var(--pale)}
+.opt.wrong i{background:var(--shu);color:var(--card)}
+.opt:disabled{cursor:default;opacity:1}
+.fb{margin-top:12px;font-size:16px;min-height:1.5em;text-align:left}
+.fb b.o{color:var(--ok)}
+.fb b.x{color:var(--shu)}
+.go{background:var(--vio);border-color:var(--vio);color:light-dark(#fff,#16112b);font-weight:700;box-shadow:0 3px 0 color-mix(in srgb,var(--vio) 60%,#000)}
+.go small{color:inherit;opacity:.8}
+.score{font-size:72px;font-weight:900;line-height:1;color:var(--shu);margin:18px 0 6px;font-variant-numeric:tabular-nums}
+aside h2{font-size:18px;margin:0 0 4px}
+aside p{margin:0 0 12px;color:var(--muted);font-size:14px}
+.dk{padding:10px 0;border-top:1px solid var(--line)}
+.dk div:first-child{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.dk div:first-child span{font-weight:400;font-variant-numeric:tabular-nums}
+.cells{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}
+.cells i{width:13px;height:9px;border-radius:50%;border:1px solid var(--line)}
+.cells i.h{background:var(--line)}
+.cells i.f{background:var(--sky);border-color:var(--sky)}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:10px}
+.key .cells{display:inline-flex;margin:0 4px 0 0}
+.reset{margin-top:14px;font-size:14px;min-height:40px}
+@media(max-width:600px){.tabs button small,.decks button small{display:none}.tabs button,.decks button{padding:8px 12px;font-size:15px}.stats b{font-size:22px}.sq{width:min(100%,280px)}}
+@media(prefers-reduced-motion:no-preference){.sq .big,.sq .back{animation:in .18s ease-out}}
+@keyframes in{from{opacity:0;transform:scale(.96)}}
+</style>
+</head>
+<body>
+<header class="gut"><div class="in">
+  <h1>JLPT N5 Study<small>日本語能力試験 N5 · Mag-aral ng Nihongo araw-araw</small></h1>
+  <div class="stats">
+    <div><b id="sStreak">0</b><span>day streak</span></div>
+    <div><b id="sToday">0</b><span>answers today</span></div>
+    <div><b id="sLearn">0%</b><span>learned</span></div>
+  </div>
+</div></header>
+
+<main class="gut"><div class="in">
+  <div class="tabs" id="tabs"></div>
+  <div class="decks" id="decks"></div>
+  <div class="work">
+    <section class="card" id="stage" aria-live="polite"></section>
+    <aside>
+      <h2>Progress sheet · 進み具合</h2>
+      <p>One bubble per item. Answer an item correctly three times and its bubble is filled in.</p>
+      <div id="prog"></div>
+      <div class="key"><span><span class="cells"><i></i></span>new</span><span><span class="cells"><i class="h"></i></span>learning</span><span><span class="cells"><i class="f"></i></span>learned</span></div>
+      <button class="reset" id="reset">Reset progress</button>
+      <p style="margin-top:12px">Progress is saved in this browser on this device. Use the same browser each time.</p>
+    </aside>
+  </div>
+</div></main>
+
+<script>
+{
+const V=[["学校","がっこう","school"],["先生","せんせい","teacher"],["学生","がくせい","student"],["友達","ともだち","friend"],["家族","かぞく","family"],["父","ちち","(my) father"],["母","はは","(my) mother"],["子供","こども","child"],["朝","あさ","morning"],["昼","ひる","noon, daytime"],["夜","よる","night"],["今日","きょう","today"],["明日","あした","tomorrow"],["昨日","きのう","yesterday"],["毎日","まいにち","every day"],["時間","じかん","time, hours"],["水","みず","water"],["お茶","おちゃ","tea"],["ご飯","ごはん","cooked rice, meal"],["肉","にく","meat"],["魚","さかな","fish"],["野菜","やさい","vegetables"],["果物","くだもの","fruit"],["本","ほん","book"],["雨","あめ","rain"],["天気","てんき","weather"],["駅","えき","station"],["電車","でんしゃ","train"],["車","くるま","car"],["道","みち","road, way"],["店","みせ","shop"],["部屋","へや","room"],["家","いえ","house, home"],["お金","おかね","money"],["名前","なまえ","name"],["電話","でんわ","telephone"],["病院","びょういん","hospital"],["銀行","ぎんこう","bank"],["食べる","たべる","to eat"],["飲む","のむ","to drink"],["行く","いく","to go"],["来る","くる","to come"],["帰る","かえる","to go home"],["見る","みる","to see, to watch"],["聞く","きく","to listen, to ask"],["読む","よむ","to read"],["書く","かく","to write"],["話す","はなす","to speak"],["買う","かう","to buy"],["起きる","おきる","to wake up"],["寝る","ねる","to sleep"],["勉強する","べんきょうする","to study"],["大きい","おおきい","big"],["小さい","ちいさい","small"],["新しい","あたらしい","new"],["古い","ふるい","old (things)"],["高い","たかい","expensive, tall"],["安い","やすい","cheap"],["暑い","あつい","hot (weather)"],["寒い","さむい","cold (weather)"],["おいしい","おいしい","delicious"],["楽しい","たのしい","fun"],["忙しい","いそがしい","busy"],["静か","しずか","quiet"],["元気","げんき","healthy, energetic"],["好き","すき","liked, favourite"],["上手","じょうず","skillful, good at"],["右","みぎ","right (side)"],["左","ひだり","left (side)"],["前","まえ","front, before"],["後ろ","うしろ","behind"],["一つ","ひとつ","one (thing)"],["二人","ふたり","two people"],["猫","ねこ","cat"],["犬","いぬ","dog"]];
+const K=[["一","イチ・ひと","one"],["二","ニ・ふた","two"],["三","サン・みっ","three"],["四","シ・よん","four"],["五","ゴ・いつ","five"],["六","ロク・むっ","six"],["七","シチ・なな","seven"],["八","ハチ・やっ","eight"],["九","キュウ・ここの","nine"],["十","ジュウ・とお","ten"],["百","ヒャク","hundred"],["千","セン・ち","thousand"],["万","マン","ten thousand"],["円","エン","yen, circle"],["日","ニチ・ひ・か","day, sun"],["月","ゲツ・ガツ・つき","moon, month"],["火","カ・ひ","fire"],["水","スイ・みず","water"],["木","モク・き","tree, wood"],["金","キン・かね","gold, money"],["土","ド・つち","earth, soil"],["年","ネン・とし","year"],["時","ジ・とき","time, o'clock"],["分","フン・ブン・わ(かる)","minute, to divide"],["半","ハン","half"],["今","コン・いま","now"],["何","なに・なん","what"],["人","ジン・ニン・ひと","person"],["男","ダン・おとこ","man"],["女","ジョ・おんな","woman"],["子","シ・こ","child"],["父","フ・ちち","father"],["母","ボ・はは","mother"],["友","ユウ・とも","friend"],["先","セン・さき","ahead, previous"],["生","セイ・い(きる)・う(まれる)","life, birth"],["学","ガク・まな(ぶ)","to study, learning"],["校","コウ","school"],["山","サン・やま","mountain"],["川","セン・かわ","river"],["天","テン","heaven, sky"],["気","キ","spirit, air"],["雨","ウ・あめ","rain"],["花","カ・はな","flower"],["上","ジョウ・うえ","up, above"],["下","カ・ゲ・した","down, below"],["中","チュウ・なか","middle, inside"],["外","ガイ・そと","outside"],["右","ウ・ユウ・みぎ","right (side)"],["左","サ・ひだり","left (side)"],["前","ゼン・まえ","front, before"],["後","ゴ・コウ・うし(ろ)・あと","behind, after"],["大","ダイ・タイ・おお(きい)","big"],["小","ショウ・ちい(さい)","small"],["高","コウ・たか(い)","tall, expensive"],["安","アン・やす(い)","cheap, peaceful"],["長","チョウ・なが(い)","long"],["白","ハク・しろ","white"],["食","ショク・た(べる)","to eat"],["飲","イン・の(む)","to drink"],["見","ケン・み(る)","to see"],["聞","ブン・き(く)","to hear"],["読","ドク・よ(む)","to read"],["書","ショ・か(く)","to write"],["話","ワ・はな(す)","to talk"],["言","ゲン・い(う)","to say"],["行","コウ・い(く)","to go"],["来","ライ・く(る)","to come"],["出","シュツ・で(る)","to exit, to go out"],["入","ニュウ・はい(る)","to enter"],["休","キュウ・やす(む)","to rest"],["買","バイ・か(う)","to buy"],["東","トウ・ひがし","east"],["西","セイ・にし","west"],["南","ナン・みなみ","south"],["北","ホク・きた","north"],["国","コク・くに","country"],["車","シャ・くるま","car"],["駅","エキ","station"],["電","デン","electricity"],["道","ドウ・みち","road"],["店","テン・みせ","shop"],["週","シュウ","week"],["毎","マイ","every"],["午","ゴ","noon"],["名","メイ・な","name"],["語","ゴ","language, word"],["本","ホン・もと","book, origin"],["目","モク・め","eye"],["耳","ジ・みみ","ear"],["口","コウ・くち","mouth"],["手","シュ・て","hand"],["足","ソク・あし","foot, leg"]];
+const G=[["わたしは がくせい＿＿。",["です","ます","を","に"],0,"I am a student.","X は Y です means “X is Y”."],
+["これは わたし＿＿ ほんです。",["の","を","に","で"],0,"This is my book.","の joins two nouns: わたしの ほん = my book."],
+["まいあさ パン＿＿ たべます。",["を","が","へ","と"],0,"I eat bread every morning.","を marks the object of the verb."],
+["がっこう＿＿ いきます。",["へ","を","で","が"],0,"I go to school.","へ (or に) marks the direction you go."],
+["としょかん＿＿ べんきょうします。",["で","に","を","が"],0,"I study at the library.","で marks the place where an action happens."],
+["７じ＿＿ おきます。",["に","で","を","が"],0,"I wake up at 7 o'clock.","に marks a specific time."],
+["ともだち＿＿ えいがを みました。",["と","を","へ","で"],0,"I watched a movie with a friend.","と means “together with”."],
+["つくえの うえ＿＿ ねこが います。",["に","で","を","へ"],0,"There is a cat on the desk.","に marks where something exists (with います / あります)."],
+["きのうは さむ＿＿。",["かったです","いでした","だったです","くないでした"],0,"It was cold yesterday.","Past of い-adjectives: drop い and add かったです."],
+["この へやは しずか＿＿。",["です","いです","くです","かったです"],0,"This room is quiet.","しずか is a な-adjective, so it takes です directly."],
+["いっしょに ひるごはんを たべ＿＿。",["ませんか","ましたか","てください","たいです"],0,"Won't you eat lunch with me? (invitation)","〜ませんか is a polite invitation."],
+["みずを ＿＿ ください。",["のんで","のみ","のむ","のんだ"],0,"Please drink water.","て-form + ください makes a polite request. のむ → のんで."],
+["ここで しゃしんを とって＿＿か。",["もいいです","はいけません","ください","います"],0,"May I take a photo here?","〜てもいいですか asks for permission."],
+["にほんへ ＿＿たいです。",["いき","いく","いって","いった"],0,"I want to go to Japan.","Verb stem (ます-form without ます) + たいです = want to do."],
+["あの ひとは だれ＿＿か。",["です","ます","が","を"],0,"Who is that person?","Question word + ですか."],
+["わたしは りんご＿＿ すきです。",["が","を","に","で"],0,"I like apples.","すき takes が, not を."],
+["テレビを みる＿＿に しゅくだいを します。",["まえ","あと","とき","から"],0,"I do my homework before watching TV.","Dictionary form + まえに = before doing."],
+["にほんごが すこし ＿＿。",["わかります","わかって","わからない","わかりたい"],0,"I understand Japanese a little.","〜が わかります = to understand ~."],
+["えきまで バス＿＿ いきます。",["で","を","に","が"],0,"I go to the station by bus.","で marks the means or tool."],
+["この りんごは ＿＿ おいしいです。",["やすくて","やすいで","やすくで","やすいて"],0,"This apple is cheap and delicious.","Join い-adjectives with くて: やすい → やすくて."],
+["わたしの へやは ひろく＿＿。",["ありません","いません","でした","です"],0,"My room is not big.","Negative of い-adjectives: 〜く ありません (or 〜くないです)."],
+["スーパーへ やさいを かい＿＿ いきます。",["に","を","で","が"],0,"I go to the supermarket to buy vegetables.","Verb stem + に いきます = go in order to do."],
+["いま ほんを よんで＿＿。",["います","あります","ください","ました"],0,"I am reading a book now.","て-form + います = action in progress."],
+["コーヒー＿＿ こうちゃと どちらが すきですか。",["と","を","に","も"],0,"Which do you like, coffee or tea?","A と B と どちらが 〜 compares two things."]];
+const H="あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん",T="アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン";
+const R="a i u e o ka ki ku ke ko sa shi su se so ta chi tsu te to na ni nu ne no ha hi fu he ho ma mi mu me mo ya yu yo ra ri ru re ro wa wo n".split(" ");
+const DECKS={
+ vocab:{name:"Vocabulary",jp:"語彙",items:V.map(v=>({id:"v:"+v[0],front:v[0],reading:v[1],meaning:v[2]}))},
+ kanji:{name:"Kanji",jp:"漢字",items:K.map(k=>({id:"k:"+k[0],front:k[0],reading:k[1],meaning:k[2]}))},
+ grammar:{name:"Grammar",jp:"文法",items:G.map((g,i)=>({id:"g:"+i,front:g[0],opts:g[1],a:g[2],meaning:g[3],note:g[4]}))},
+ kana:{name:"Kana",jp:"かな",items:[...H].map((c,i)=>({id:"h:"+c,front:c,reading:R[i],meaning:"hiragana"})).concat([...T].map((c,i)=>({id:"t:"+c,front:c,reading:R[i],meaning:"katakana"})))}
+};
+const MODES=[["flash","Flashcards","Mga flashcard"],["quiz","Quiz","Pagsusulit"],["miss","Review mistakes","Balikan ang mga mali"]];
+const KEY="jlpt-n5-progress-v1";
+let S={items:{},days:{},deck:"vocab",mode:"flash"};
+try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&j.items)S=Object.assign(S,j)}catch(e){}
+if(!DECKS[S.deck])S.deck="vocab";
+if(!MODES.some(m=>m[0]===S.mode))S.mode="flash";
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const day=(off=0)=>{const d=new Date(Date.now()-off*864e5);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+const rec=id=>S.items[id]||(S.items[id]={b:0,c:0,w:0});
+const box=id=>(S.items[id]||{b:0}).b;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function mark(id,ok){const r=rec(id);if(ok){r.b=Math.min(5,r.b+1);r.c++}else{r.b=0;r.w++}S.days[day()]=(S.days[day()]||0)+1;save();stats()}
+function pick(list,n,avoid){
+  const pool=list.filter(x=>x.id!==avoid).map(x=>({x,k:Math.pow(Math.random(),1/(6-box(x.id)))}));
+  pool.sort((a,b)=>b.k-a.k);return pool.slice(0,n).map(p=>p.x)}
+const missed=()=>DECKS[S.deck].items.filter(x=>{const r=S.items[x.id];return r&&r.w>0&&r.b<3});
+function fit(t){const n=[...t].length;if(n<=1)return"clamp(120px,34vw,190px)";return"min("+(n<=2?128:n<=4?88:60)+"px,calc((100vw - 120px)/"+n+"))"}
+const one=t=>[...t].length<=1;
+function sent(q,fill){return q.replace("＿＿",fill?"<u>"+fill+"</u>":"<u>　　　</u>")}
+function speak(t){try{const u=new SpeechSynthesisUtterance(t.replace(/＿＿/g,""));u.lang="ja-JP";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const canSpeak=typeof speechSynthesis!=="undefined";
+const listenBtn=()=>canSpeak?'<button id="say">Listen<small>Pakinggan</small></button>':"";
+
+let cur=null,flipped=false,Q=null;
+function flash(){
+  const d=DECKS[S.deck];if(!cur||!d.items.includes(cur))cur=pick(d.items,1)[0];
+  const g=S.deck==="grammar",it=cur;
+  const front=g?'<div class="sent">'+sent(it.front)+'</div>':'<div class="big nw" style="font-size:'+fit(it.front)+'">'+it.front+'</div>';
+  const back=g?'<div class="back"><div class="sent">'+sent(it.front,it.opts[it.a])+'</div><em>'+it.meaning+'</em><em>'+it.note+'</em></div>'
+    :'<div class="back"><span class="big'+(S.deck==="kanji"?"":" nw")+'" style="font-size:'+(S.deck==="kana"?"64px":"30px")+'">'+it.reading+'</span><em>'+it.meaning+'</em></div>';
+  $("stage").innerHTML='<div class="meta"><span>'+d.name+" · "+d.jp+'</span><span>'+(flipped?"Answer":"Tap the card to flip · I-tap para baligtarin")+'</span></div>'
+    +'<div class="sq'+(g||!one(it.front)?" wide":"")+'" id="sq" role="button" tabindex="0">'+(flipped?back:front)+'</div>'
+    +'<div class="sub">'+(flipped?(g?"":it.front):(g?it.meaning:"Do you remember it?"))+'</div>'
+    +'<div class="row">'+(flipped?'<button id="no">Again<small>Ulitin</small></button><button id="yes" class="go">Got it<small>Alam ko na</small></button>':'<button id="flip" class="go">Show answer<small>Ipakita ang sagot</small></button>')+listenBtn()+'</div>';
+  const fl=()=>{flipped=!flipped;flash()};
+  $("sq").onclick=fl;$("sq").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();fl()}};
+  if($("flip"))$("flip").onclick=fl;
+  if($("say"))$("say").onclick=()=>speak(g?it.front.replace("＿＿",it.opts[it.a]):(S.deck==="kana"?it.front:it.reading));
+  const nx=ok=>{mark(it.id,ok);cur=pick(d.items,1,it.id)[0];flipped=false;flash()};
+  if($("yes"))$("yes").onclick=()=>nx(true);
+  if($("no"))$("no").onclick=()=>nx(false);
+}
+function makeQ(it,all){
+  const others=(f,n)=>{const seen=new Set([it[f]]),out=[];for(const o of shuffle(all)){if(!seen.has(o[f])){seen.add(o[f]);out.push(o[f]);if(out.length===n)break}}return out};
+  let q;
+  if(S.deck==="grammar"){const order=shuffle(it.opts.map((_,i)=>i));return{it,ask:"Choose the word that fits · Piliin ang tamang sagot",html:'<div class="sent">'+sent(it.front)+'</div>',sub:it.meaning,opts:order.map(i=>it.opts[i]),a:order.indexOf(it.a),why:sent(it.front,it.opts[it.a])+" — "+it.note,say:it.front.replace("＿＿",it.opts[it.a])}}
+  if(S.deck==="kana"){
+    if(Math.random()<.5)q={ask:"Which sound is this "+it.meaning+"?",html:big(it.front),sub:"",f:"reading",say:it.front};
+    else{const same=all.filter(o=>o.meaning===it.meaning);q={ask:"Which "+it.meaning+" is “"+it.reading+"”?",html:big(it.reading),sub:"",f:"front",say:it.front,pool:same}}
+  }else if(S.deck==="vocab"&&it.front!==it.reading&&Math.random()<.5)q={ask:"How do you read this? · Paano ito basahin?",html:big(it.front),sub:"",f:"reading",say:it.reading};
+  else if(S.deck==="kanji"&&Math.random()<.4)q={ask:"Which readings belong to this kanji?",html:big(it.front),sub:"",f:"reading",say:""};
+  else q={ask:"What does this mean? · Ano ang ibig sabihin?",html:big(it.front),sub:S.deck==="vocab"&&it.front!==it.reading?it.reading:"",f:"meaning",say:S.deck==="vocab"?it.reading:""};
+  if(q.pool)all=q.pool;
+  const opts=shuffle([it[q.f]].concat(others(q.f,3)));
+  return Object.assign(q,{it,opts,a:opts.indexOf(it[q.f]),why:it.front+(it.reading&&it.reading!==it.front?" ("+it.reading+")":"")+" = "+it.meaning});
+}
+function big(t){return'<div class="big nw" style="font-size:'+fit(t)+'">'+t+'</div>'}
+function startQuiz(){
+  const d=DECKS[S.deck],src=S.mode==="miss"?missed():d.items;
+  if(!src.length){Q=null;$("stage").innerHTML='<div class="meta"><span>'+d.name+" · "+d.jp+'</span></div><div class="score" style="font-size:44px">No mistakes to review</div><p class="sub">Wala pang mali dito. Items you get wrong in '+d.name+' will wait for you here.</p><div class="row"><button class="go" id="toq">Start a quiz<small>Magsimula ng pagsusulit</small></button></div>';$("toq").onclick=()=>{S.mode="quiz";save();render()};return}
+  Q={qs:pick(src,Math.min(10,src.length)).map(it=>makeQ(it,d.items)),i:0,score:0,done:false};quiz()}
+function quiz(){
+  const d=DECKS[S.deck];
+  if(Q.i>=Q.qs.length){const n=Q.qs.length,p=Q.score/n;
+    $("stage").innerHTML='<div class="meta"><span>'+d.name+" · "+d.jp+'</span><span>Result</span></div><div class="score">'+Q.score+" / "+n+'</div><p class="back">'+(p===1?"Perfect! · Ang galing!":p>=.7?"Well done! · Magaling!":"Keep going! · Kaya mo 'yan!")+'<em>'+(p===1?"Every answer correct.":"Missed items are waiting under Review mistakes.")+'</em></p><div class="row"><button class="go" id="again">Another round<small>Isa pa</small></button></div>';
+    $("again").onclick=startQuiz;return}
+  const q=Q.qs[Q.i];
+  $("stage").innerHTML='<div class="meta"><span>'+d.name+" · "+d.jp+'</span><span>Question '+(Q.i+1)+" of "+Q.qs.length+" · Score "+Q.score+'</span></div>'
+    +'<div class="sq'+(q.html.includes("clamp(")?'" style="cursor:default;width:min(100%,240px)"':' wide" style="cursor:default"')+'>'+q.html+'</div>'
+    +'<div class="sub">'+q.sub+'</div><div class="ask">'+q.ask+'</div>'
+    +'<div class="opts">'+q.opts.map((o,i)=>'<button class="opt" data-i="'+i+'"><i>'+(i+1)+'</i><span>'+o+'</span></button>').join("")+'</div>'
+    +'<div class="fb" id="fb"></div><div class="row" id="nextRow" hidden><button class="go" id="next">Next<small>Susunod</small></button>'+(q.say?listenBtn():"")+'</div>';
+  const bs=[...document.querySelectorAll(".opt")];
+  bs.forEach(b=>b.onclick=()=>{const i=+b.dataset.i,ok=i===q.a;bs.forEach(x=>x.disabled=true);bs[q.a].classList.add("right");if(!ok)b.classList.add("wrong");
+    if(ok)Q.score++;mark(q.it.id,ok);
+    $("fb").innerHTML=(ok?'<b class="o">Correct · Tama!</b> ':'<b class="x">Not quite · Mali.</b> ')+q.why;
+    $("nextRow").hidden=false;$("next").onclick=()=>{Q.i++;quiz()};if($("say"))$("say").onclick=()=>speak(q.say);$("next").focus()});
+}
+function stats(){
+  let st=0;const start=S.days[day()]?0:1;for(let i=start;S.days[day(i)];i++)st++;
+  let tot=0,ok=0,h="";
+  for(const k in DECKS){const d=DECKS[k],n=d.items.filter(x=>box(x.id)>=3).length;tot+=d.items.length;ok+=n;
+    h+='<div class="dk"><div>'+d.name+" · "+d.jp+'<span>'+n+" / "+d.items.length+'</span></div><div class="cells">'+d.items.map(x=>{const b=box(x.id);return'<i'+(b>=3?' class="f"':b>0?' class="h"':"")+'></i>'}).join("")+'</div></div>'}
+  $("prog").innerHTML=h;$("sStreak").textContent=st;$("sToday").textContent=S.days[day()]||0;$("sLearn").textContent=Math.round(ok/tot*100)+"%";
+}
+function render(){
+  $("tabs").innerHTML=MODES.map(m=>'<button data-m="'+m[0]+'" aria-pressed="'+(S.mode===m[0])+'">'+m[1]+'<small>'+m[2]+'</small></button>').join("");
+  $("decks").innerHTML=Object.keys(DECKS).map(k=>'<button data-d="'+k+'" aria-pressed="'+(S.deck===k)+'">'+DECKS[k].name+'<small>'+DECKS[k].jp+'</small></button>').join("");
+  document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;save();render()});
+  document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{S.deck=b.dataset.d;cur=null;save();render()});
+  flipped=false;stats();
+  if(S.mode==="flash")flash();else startQuiz();
+}
+let armed=0;
+$("reset").onclick=()=>{if(Date.now()-armed<4000){S.items={};S.days={};save();$("reset").textContent="Reset progress";armed=0;cur=null;render()}else{armed=Date.now();$("reset").textContent="Tap again to erase all progress"}};
+render();
+}
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>
