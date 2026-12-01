@@ -86,6 +86,43 @@ button[aria-pressed=true] small{color:inherit}
 .gbtn b{display:block;font-size:19px}
 .gbtn span{display:block;font-size:14px;margin-top:6px}
 .gbtn em{display:block;font-style:normal;font-weight:700;font-size:14px;color:var(--vio);margin-top:6px}
+.gbtn:disabled{opacity:.5;cursor:default;box-shadow:none}
+.scn{display:block;width:100%;aspect-ratio:16/9;margin-top:10px;border:3px solid var(--ink);border-radius:16px;background:#8fd8ff}
+.scn rect{shape-rendering:crispEdges}
+.lg,.ar{transform-box:fill-box;transform-origin:50% 0}
+.happy .ar{transform:rotate(180deg)}
+.msg{margin-top:10px;background:#1a1533;color:#fff;border:3px solid #fff;outline:3px solid #1a1533;border-radius:10px;padding:10px 12px;text-align:left}
+.msg b{display:block;font-size:clamp(17px,3vw,21px);line-height:1.5}
+.msg span{display:block;font-size:14px;color:#cfc8ee}
+.msg u{text-decoration:none;color:#ffd23f;border-bottom:3px solid #ffd23f;padding:0 .15em}
+.mk,.red{opacity:0;transform-box:fill-box;transform-origin:center;pointer-events:none}
+.mk.on{opacity:.55}
+.foe .chi{transform-box:fill-box;transform-origin:50% 100%}
+@media(prefers-reduced-motion:no-preference){
+.chi{animation:bob 1.2s steps(2) infinite}
+.in .chi{animation:walkin 1.4s linear both,bob 1.2s steps(2) 1.4s infinite}
+.in .l1,.in .a2{animation:sw .35s linear 4 alternate}
+.in .l2,.in .a1{animation:sw .35s linear 4 alternate-reverse}
+.happy .chi{animation:jump .45s ease-out 3}
+.bite .chi{animation:bite .45s ease-in-out 2}
+.bus.bite .chi{animation:leave 1.1s ease-in forwards}
+.hit{animation:shake .3s 2}
+.hit .red{animation:red .6s}
+.flash{animation:flash .5s steps(1)}
+.mk.on{animation:pop 1.8s ease-out forwards}
+.dr{animation:fall .6s linear infinite}
+.dr.up{animation:fall .9s linear infinite reverse}
+}
+@keyframes bob{50%{transform:translateY(1px)}}
+@keyframes walkin{from{transform:translateX(-80px)}}
+@keyframes sw{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
+@keyframes jump{50%{transform:translateY(-9px)}}
+@keyframes fall{to{transform:translateY(14px)}}
+@keyframes bite{50%{transform:translateY(3px) scale(1.3)}}
+@keyframes red{20%{opacity:.45}}
+@keyframes leave{to{transform:translateX(130px)}}
+@keyframes flash{0%,40%,80%{filter:invert(1)}20%,60%,100%{filter:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.3)}12%{opacity:1;transform:scale(1.12)}22%,65%{opacity:1;transform:scale(1)}100%{opacity:.3;transform:scale(1)}}
 .hud{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:19px;margin-top:8px;font-variant-numeric:tabular-nums}
 .hearts{color:var(--shu);letter-spacing:3px}
 .mg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -115,7 +152,7 @@ aside p{margin:0 0 12px;color:var(--muted);font-size:14px}
 .key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:10px}
 .key .cells{display:inline-flex;margin:0 4px 0 0}
 .reset{margin-top:14px;font-size:14px;min-height:40px}
-@media(max-width:600px){.tabs button small,.decks button small{display:none}.tabs button,.decks button{padding:8px 11px;font-size:15px}.tabs,.decks{gap:6px}.stats b{font-size:22px}.sq{width:min(100%,280px)}}
+@media(max-width:600px){.scn{position:sticky;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:2}.tabs button small,.decks button small{display:none}.tabs button,.decks button{padding:8px 10px;font-size:14px}.tabs,.decks{gap:5px}.stats b{font-size:22px}.sq{width:min(100%,280px)}}
 @media(prefers-reduced-motion:no-preference){.sq .big,.sq .back{animation:in .18s ease-out}}
 @keyframes in{from{opacity:0;transform:scale(.96)}}
 </style>
@@ -184,7 +221,7 @@ const DECKS={
  grammar:{name:"Grammar",jp:"文法",items:G.map((g,i)=>({id:"g:"+i,front:g[0],opts:g[1],a:g[2],meaning:g[3],note:g[4]}))},
  kana:{name:"Kana",jp:"かな",items:[...H].map((c,i)=>({id:"h:"+c,front:c,reading:R[i],meaning:"hiragana"})).concat([...T].map((c,i)=>({id:"t:"+c,front:c,reading:R[i],meaning:"katakana"})))}
 };
-const MODES=[["flash","Flashcards","Mga flashcard"],["quiz","Quiz","Pagsusulit"],["miss","Mistakes","Balikan ang mga mali"],["game","Games","Mga laro"]];
+const MODES=[["flash","Flashcards","Mga flashcard"],["quiz","Quiz","Pagsusulit"],["miss","Mistakes","Balikan ang mga mali"],["game","Games","Mga laro"],["story","Story","Kuwento"]];
 const KEY="jlpt-n5-progress-v1";
 let S={items:{},days:{},deck:"vocab",mode:"flash"};
 try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&j.items)S=Object.assign(S,j)}catch(e){}
@@ -310,7 +347,7 @@ function gameMenu(){stop();gm=null;
 function gameOver(g,score,line,nb){stop();gm=null;
   $("stage").innerHTML='<div class="meta"><span>'+gname(g)+'</span><span>Result</span></div><div class="score">'+score+'</div><p class="back">'+(nb?"New best! · Bagong record!":line)+'<em>'+bestText(g)+'</em></p><div class="row"><button class="go" id="replay">Play again<small>Laro ulit</small></button><button id="menu">All games<small>Mga laro</small></button></div>';
   $("replay").onclick=()=>start(g);$("menu").onclick=gameMenu}
-function startMatch(){stop();const dk=gdeck(),f=dk==="kana"?"reading":"meaning",seen=new Set(),its=[];
+function startMatch(cb,fd){stop();const dk=fd||gdeck(),f=dk==="kana"?"reading":"meaning",seen=new Set(),its=[];
   for(const x of shuffle(DECKS[dk].items)){if(!seen.has(x[f])){seen.add(x[f]);its.push(x);if(its.length===6)break}}
   const g=gm={k:"match",cards:shuffle(its.flatMap(x=>[{id:x.id,t:x.front,jp:1},{id:x.id,t:x[f]}])),sel:-1,left:6,t0:Date.now(),pen:0};
   const el=()=>(Date.now()-g.t0)/1000+g.pen;
@@ -321,7 +358,7 @@ function startMatch(){stop();const dk=gdeck(),f=dk==="kana"?"reading":"meaning",
     if(g.sel<0){g.sel=i;b.setAttribute("aria-pressed","true");return}
     const j=g.sel,a=bs[j];g.sel=-1;a.removeAttribute("aria-pressed");if(j===i)return;
     if(g.cards[i].id===g.cards[j].id){[a,b].forEach(x=>{x.classList.add("ok");x.disabled=true});g.left--;tick();$("gl").textContent=g.left+" pairs left";
-      if(!g.left){const t=Math.round(el());gameOver("match",mmss(t),"All pairs matched! · Magaling!",best("match:"+dk,t,true))}}
+      if(!g.left){const t=Math.round(el());if(cb){stop();return cb(t)}gameOver("match",mmss(t),"All pairs matched! · Magaling!",best("match:"+dk,t,true))}}
     else{g.pen+=2;[a,b].forEach(x=>{x.classList.add("bad");setTimeout(()=>x.classList.remove("bad"),350)})}})}
 function run(k){stop();const g=gm={k,score:0,combo:0,lives:3,end:Date.now()+60000,last:null,lock:false};
   if(k==="ta")tm=setInterval(()=>{if(gm!==g)return;const l=g.end-Date.now();if(l<=0)return endRun(g);const e=$("gt");if(e){e.textContent=Math.ceil(l/1000)+"s";$("gbar").style.width=l/600+"%"}},100);
@@ -335,7 +372,7 @@ function ask(g){const d=DECKS[S.deck],it=pick(d.items,1,g.last)[0],q=makeQ(it,d.
   bs.forEach(b=>b.onclick=()=>{if(gm!==g||g.lock)return;g.lock=true;const ok=+b.dataset.i===q.a;bs[q.a].classList.add("right");if(!ok)b.classList.add("wrong");tick();
     if(ok){g.combo++;g.score+=ta?10+Math.min(g.combo-1,5)*2:1}else{g.combo=0;if(!ta)g.lives--;$("fb").innerHTML='<b class="x">Not quite · Mali.</b> '+q.why}
     setTimeout(()=>{if(gm!==g)return;if(!ta&&!g.lives)endRun(g);else ask(g)},ok?300:ta?900:1500)})}
-function startSent(){stop();gm={k:"sent",qs:shuffle(SENT).slice(0,8),i:0,score:0};sentQ(gm)}
+function startSent(cb,n){stop();gm={k:"sent",qs:shuffle(SENT).slice(0,n||8),i:0,score:0,cb};sentQ(gm)}
 function sentQ(g){const s=g.qs[g.i],n=s[0].length,right=s[0].map((_,i)=>i).join("");let pool,ans=[];
   do{pool=shuffle(s[0].map((_,i)=>i))}while(pool.join("")===right);
   const draw=()=>{if(gm!==g)return;
@@ -347,9 +384,142 @@ function sentQ(g){const s=g.qs[g.i],n=s[0].length,right=s[0].map((_,i)=>i).join(
       document.querySelectorAll(".tile").forEach(b=>b.disabled=true);
       $("fb").innerHTML=(ok?'<b class="o">Correct · Tama!</b> ':'<b class="x">Not quite · Mali.</b> ')+s[0].join(" ");
       $("srow").innerHTML='<button class="go" id="next">Next<small>Susunod</small></button>'+listenBtn();
-      $("next").onclick=()=>{if(++g.i>=g.qs.length)gameOver("sent",g.score+" / "+g.qs.length,"Well done! · Magaling!",best("sent",g.score,false)&&g.score>0);else sentQ(g)};
+      $("next").onclick=()=>{if(++g.i>=g.qs.length&&g.cb)return g.cb(g.score);if(g.i>=g.qs.length)gameOver("sent",g.score+" / "+g.qs.length,"Well done! · Magaling!",best("sent",g.score,false)&&g.score>0);else sentQ(g)};
       if($("say"))$("say").onclick=()=>speak(s[0].join(""))}};
   draw()}
+const FILL="Choose the word that fits · Piliin ang tamang sagot",PICK="Choose the correct Japanese · Piliin ang tamang Nihongo";
+const WHO={dog:["いぬ","A dog","いぬは よろこんでいる！","The dog is happy!","いぬに かまれた！ いたい！","The dog bit you! Ouch!"],
+cat:["ねこ","A cat","ねこは ゴロゴロ いっている。","The cat is purring.","ねこに ひっかかれた！","The cat scratched you!"],
+crow:["からす","A crow","からすは とんで いった。","The crow flew away.","からすに つつかれた！","The crow pecked you!"],
+clock:["めざましどけい","The alarm clock","めざましどけいは しずかに なった。","The alarm clock went quiet.","めざましどけいは もっと うるさく なった！","The alarm clock got even louder!"],
+cloud:["あまぐも","A rain cloud","あまぐもは どこかへ いった。","The rain cloud drifted away.","びしょびしょに なった！","You got soaked!"],
+pot:["カレーの なべ","The curry pot","カレーは おいしく できた！","The curry turned out great!","カレーが こげた！","The curry burned!"],
+teacher:["せんせい","The teacher","せんせいは にこにこ している。","The teacher is smiling.","しゅくだいが ふえた！","You got extra homework!"],
+clerk:["てんいん","The shop clerk","てんいんは 「ありがとうございます」と いった。","The clerk says thank you.","てんいんは こまっている…","The clerk looks troubled..."],
+staff:["えきいん","The station staff","えきいんは にこにこ している。","The station staff smiles.","でんしゃが いって しまった！","The train left without you!"],
+ken:["ケンさん","Ken","ケンさんは よろこんでいる！","Ken is glad!","ケンさんに わらわれた！","Ken laughed at you!"],
+mom:["おかあさん","Mom","おかあさんは にこにこ している。","Mom is smiling.","おかあさんに おこられた！","Mom scolded you!"],
+bus:["バス","A bus","バスに のれた！ しゅっぱつ！","You got on the bus! Off we go!","バスは いって しまった！ おいて いかれた！","The bus drove off and left you behind!"],
+frog:["かえる","A frog","かえるは うれしそうに はねた。","The frog hops happily.","かえるに みずを かけられた！","The frog splashed you!"],
+vend:["じどうはんばいき","A vending machine","つめたい おちゃが でて きた！","A cold tea drops out!","おかねを のまれた！","The machine ate your money!"],
+grandma:["おばあさん","An old lady","おばあさんは あめを くれた。","The old lady gives you a candy.","おばあさんは はんたいへ いって しまった…","The old lady walked off the wrong way..."]};
+const ST=[{t:"あさと がっこう",en:"Morning and school",sc:[
+["bed","あさです。ハナさんは まだ ねています。","It is morning. Hana is still asleep.","clock","「ジリリリ！ もう しちじだよ！」","“Rrring! It's already shichi-ji!”","What time is しちじ?",["7:00","1:00","4:00","8:00"],"しちじ = 7 o'clock."],
+["kitchen","ハナさんは だいどころへ いきます。","Hana goes to the kitchen.","mom","「あさごはんは パンと たまごよ。」","Mom tells her what is for breakfast.","What is for breakfast?",["Bread and eggs","Rice and fish","Noodles","Fruit"],"パン = bread, たまご = egg."],
+["street","ハナさんは えきへ あるきます。","Hana walks to the station.","dog","いぬは おなかが すいている。どうする？","The dog is hungry. What will you do?",PICK,["ごはんを あげる","ごはんが あげる","ごはんに あげる","ごはんで あげる"],"を marks the thing you give: ごはんを あげる = give food."],
+["street","ハナさんは パンを たべながら あるきます。","Hana walks along eating bread.","crow","「だめ！ これは わたし＿＿ パンです。」","“No! This is my bread.”",FILL,["の","を","に","で"],"の shows the owner: わたしの パン = my bread."],
+["station","えきに つきました。","She arrives at the station.","staff","「がっこうですか。でんしゃ＿＿ いきますか。」","“To school? Are you going by train?”",FILL,["で","を","が","に"],"で marks the means of transport: でんしゃで = by train."],
+["class","がっこうに つきました。","She arrives at school.","teacher","「みなさん、おはようございます。」","The teacher greets the class.","How do you answer in the morning?",["おはようございます","こんばんは","おやすみなさい","さようなら"],"おはようございます = good morning."],
+["class","にほんごの じゅぎょうが はじまります。","Japanese class begins.","teacher","「この かんじを よんで ください。」","“Please read this kanji.”","How do you read 学校?",["がっこう","がくせい","せんせい","だいがく"],"学校 = がっこう = school."],
+["class","ひるごはんの じかんです。","It is lunchtime.","ken","「いっしょに たべよう！」 ともだち＿＿ たべます。","“Let's eat together!” She eats with her friend.",FILL,["と","を","へ","が"],"と = together with."],
+["street","がっこうが おわりました。うちへ かえります。","School is over. She heads home.","cat","ねこが こっちを みている。「わたしは ねこ＿＿ すきです。」","A cat is staring at you. “I like cats.”",FILL,["が","を","に","で"],"すき takes が: ねこが すきです."],
+["street","バスていに つきました。","She reaches the bus stop.","bus","バスが きた！ どうする？","The bus is here! What will you do?",PICK,["バスで かえる","バスが かえる","バスを かえる","バスに かえる"],"で marks the means: バスで かえる = go home by bus. バスが かえる would mean the bus goes home."],
+["street","バスを おりました。","She gets off the bus.","ken","「ハナさん！ Match Pairsで しょうぶだ！」","“Hana! Let's battle with Match Pairs!”","match"],
+["kitchen","うちに つきました。","She gets home.","mom","「おかえりなさい。」 ハナさんは なんと いいますか。","“Welcome back.” What does Hana say?","Choose the right greeting",["ただいま","いってきます","いただきます","おやすみなさい"],"ただいま = I'm home."]]},
+{t:"かいもの",en:"Shopping",sc:[
+["street","きょうは どようびです。スーパーへ いきます。","It is Saturday. She goes to the supermarket.","dog","いぬが ボールを もって きた。あそびたい！","The dog brought a ball. It wants to play!",PICK,["ボールで あそぶ","ボールを あそぶ","ボールが あそぶ","ボールへ あそぶ"],"で marks the tool: ボールで あそぶ = play with a ball."],
+["shop","スーパーに はいります。","She enters the supermarket.","clerk","「りんごは ひとつ ひゃくえんです。」 みっつ かいます。","“Apples are 100 yen each.” She buys three.","How much does she pay?",["300 yen","100 yen","200 yen","400 yen"],"みっつ = three. 3 × ひゃくえん = 300 yen."],
+["shop","ぎゅうにゅうを さがします。","She looks for the milk.","clerk","「ぎゅうにゅうは やさいの みぎです。」","The clerk tells her where the milk is.","What does みぎ mean?",["Right","Left","In front","Behind"],"みぎ (右) = right. ひだり (左) = left."],
+["shop","さかなの うりばに きました。","She comes to the fish section.","cat","ねこが さかなを みている！ この さかなは たかい。あの さかなは ＿＿。","A cat is eyeing the fish! This fish is expensive. That fish is cheap.",FILL,["やすい","おおきい","あたらしい","さむい"],"やすい = cheap, the opposite of たかい."],
+["shop","レジへ いきます。","She goes to the register.","clerk","「ぜんぶで せんえんです。」","The clerk tells her the total.","Which one is せんえん?",["千円","百円","十円","万円"],"千 = せん = 1,000. 千円 = 1,000 yen."],
+["rain","そとに でました。あ、あめです！","She steps outside. Oh, rain!","cloud","「ザーザー！」 かさ＿＿ ありません。","It pours. She has no umbrella.",FILL,["が","を","に","で"],"〜が ありません = do not have ~."],
+["rain","あめの なかを あるきます。","She walks in the rain.","frog","「ケロケロ！」 この かえるは とても ちいさいです。","“Ribbit!” This frog is very chiisai.","What does ちいさい mean?",["Small","Big","Loud","Fast"],"ちいさい (小さい) = small. おおきい = big."],
+["rain","ハナさんは はしります。","Hana runs.","crow","からすが かさを もっている！？ 「それは だれ＿＿ かさですか。」","The crow has an umbrella!? “Whose umbrella is that?”",FILL,["の","が","を","に"],"だれの = whose."],
+["kitchen","うちに かえりました。","She is back home.","mom","「ばんごはんの まえに、Build the sentenceで しょうぶよ！」","“Before dinner, a Build the sentence battle!”","sent"],
+["kitchen","うちで りょうりを します。","At home she cooks.","pot","まず やさいを あらいます。それから にくを やきます。","The recipe has two steps.","What do you do first?",["Wash the vegetables","Grill the meat","Eat the curry","Buy rice"],"まず = first, それから = after that. あらいます = to wash."],
+["kitchen","カレーが できました。いただきます！","The curry is ready. Let's eat!","mom","「カレーは どうだった？」 とても おいし＿＿です。","“How was the curry?” It was very delicious.",FILL,["かった","いだった","くて","いでした"],"Past of い-adjectives: おいしい → おいしかった."],
+["night","よるです。ハナさんは へやに います。","It is night. Hana is in her room.","clock","「もう じゅういちじだよ。ねる じかん！」","“It's already juuichi-ji. Bedtime!”","What time is じゅういちじ?",["11:00","1:00","10:00","7:00"],"じゅういち = 11. じゅういちじ = 11 o'clock."]]},
+{t:"やすみの ひ",en:"A day off with a friend",sc:[
+["bed","きょうは にちようびです。","It is Sunday.","clock","「きょうは がっこうは やすみだよ。」","The alarm clock is relaxed today.","What does やすみ mean here?",["A day off","A test","Homework","A lesson"],"やすみ = rest, holiday."],
+["bed","でんわが なりました。","The phone rings.","ken","「いっしょに えいがを み＿＿。」","Ken invites her to a movie.",FILL,["ませんか","ました","ません","ています"],"〜ませんか = won't you ...? A polite invitation."],
+["station","えきへ いきます。","She goes to the station.","staff","えきの まえ＿＿ ともだちに あいます。","She will meet her friend in front of the station.",FILL,["で","を","が","へ"],"で marks the place where an action happens."],
+["station","のどが かわきました。","She is thirsty.","vend","「つめたい おちゃは ひゃくごじゅうえんです。」","“Cold tea is hyaku-gojuu yen.”","How much is ひゃくごじゅうえん?",["150 yen","115 yen","500 yen","1,050 yen"],"ひゃく = 100, ごじゅう = 50. ひゃくごじゅうえん = 150 yen."],
+["station","ともだちを まちます。","She waits for her friend.","ken","「やくそくは じゅうじはんだよ。おそい！」","“We said juuji-han. You're late!”","What time is じゅうじはん?",["10:30","10:00","12:30","4:30"],"じゅうじ = 10 o'clock, はん = half past."],
+["street","まちを あるきます。","They walk through town.","grandma","「すみません、えきは どこですか。」「あそこです。ぎんこうの まえです。」","An old lady asks the way. “Over there. In front of the bank.”","What does まえ mean?",["In front","Behind","Next to","Inside"],"まえ (前) = in front. うしろ = behind."],
+["street","えいがかんを さがします。","They look for the cinema.","dog","「えいがかんは ぎんこうの となりだ ワン！」","The dog knows the way!?","What does となり mean?",["Next to","Behind","Above","Inside"],"となり = next to. ぎんこうの となり = next to the bank."],
+["cinema","えいがを みました。","They watched the movie.","ken","「えいがは おもしろかったですね。」","Ken talks about the movie.","What does おもしろかったです mean?",["It was interesting","It is boring","It was scary","It will be interesting"],"おもしろい = interesting. 〜かったです is the past form."],
+["cafe","レストランに はいります。","They enter a restaurant.","clerk","「ごちゅうもんは？」 わたしは ラーメン＿＿ します。","“Your order?” I'll have ramen.",FILL,["に","を","で","が"],"〜に します = I'll have ~."],
+["cafe","ごはんを たべます。","They eat.","cat","ねこが テーブルの したに いる！ ねこは さかな＿＿ たべたいです。","A cat is under the table! The cat wants to eat fish.",FILL,["を","で","に","へ"],"を marks the thing it wants to eat. (が is also possible with 〜たい.)"],
+["park","こうえんを さんぽします。","They stroll in the park.","crow","からすが はなを みている。はなが きれいです。","The crow is looking at something pretty.","What does はな mean here?",["Flowers","Nose","Story","Fireworks"],"はな (花) = flower. きれい = pretty."],
+["park","こうえんの いぬが はしって きた！","The park dog comes running!","dog","「さいごに Match Pairsで しょうぶだ ワン！」","“One last battle: Match Pairs! Woof!”","match"],
+["night","たのしい いちにちでした。","It was a fun day.","mom","「もう ねる じかんよ。」 ハナさんは なんと いいますか。","“It's bedtime.” What does Hana say?","Choose the right greeting",["おやすみなさい","おはようございます","こんにちは","いただきます"],"おやすみなさい = good night."]]}];
+const r=(x,y,w,h,f,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'"'+(c?' class="'+c+'"':"")+'/>';
+const EY="#2b2350",PPL={hana:{sh:"#f0336b",pa:"#6a48f2",ha:"#4a2c1a"},ken:{sh:"#12b5c9",pa:"#2b2350",ha:"#2b2350",boy:1},teacher:{sh:"#f4f7fb",pa:"#2b2350",ha:"#6b6b7a",boy:1,gl:1,tie:1},clerk:{sh:"#ffffff",pa:"#555a6e",ha:"#7a5230",ap:"#2fae5d"},staff:{sh:"#3a4a8a",pa:"#2b2350",ha:"#2b2350",boy:1,hat:1},mom:{sh:"#ffd23f",pa:"#7a5230",ha:"#4a2c1a",bun:1,ap:"#ff8fb0"},grandma:{sh:"#b48ad9",pa:"#555a6e",ha:"#d5d5e0",bun:1,gl:1}};
+function person(o){const sh=o.sh,pa=o.pa,ha=o.ha,sk="#f2c9a0";
+  return r(3,24,4,10,pa,"lg l1")+r(7,24,4,10,pa,"lg l2")+r(3,32,4,2,EY)+r(7,32,4,2,EY)+r(-1,12,3,11,sh,"ar a1")+r(12,12,3,11,sh,"ar a2")+r(2,12,10,12,sh)+r(2,22,10,2,pa)
+    +(o.ap?r(3,15,8,9,o.ap)+r(5,13,4,2,o.ap):"")+(o.tie?r(6,12,2,7,"#f0336b"):"")
+    +r(1,0,12,12,sk)+r(1,0,12,4,ha)+r(1,0,2,8,ha)+(o.boy?r(11,0,2,6,ha):r(11,0,2,10,ha)+(o.bun?r(5,-3,5,3,ha):r(13,2,3,6,ha)+r(13,3,1,1,"#ffd23f")))
+    +(o.hat?r(0,-2,14,4,"#2b2350")+r(0,2,15,1,"#2b2350")+r(6,-1,2,2,"#ffd23f"):"")
+    +r(4,6,2,2,EY)+r(9,6,2,2,EY)+(o.gl?r(3,5,4,1,EY)+r(8,5,4,1,EY)+r(7,6,1,1,EY):"")+r(3,8,2,1,"#ff9fb5")+r(10,8,2,1,"#ff9fb5")+r(6,9,3,1,"#b3475a")}
+const ANI={dog:()=>r(14,24,3,3,"#c98d55")+r(2,18,12,14,"#c98d55")+r(5,22,6,8,"#f3dcc0")+r(1,6,14,12,"#c98d55")+r(0,4,3,8,"#7a5230")+r(13,4,3,8,"#7a5230")+r(4,10,2,2,EY)+r(10,10,2,2,EY)+r(5,13,6,4,"#f3dcc0")+r(7,13,2,1,EY)+r(7,16,2,2,"#f0336b")+r(3,31,4,3,"#f3dcc0")+r(9,31,4,3,"#f3dcc0"),
+cat:()=>r(13,22,4,2,"#9aa3b5")+r(15,16,2,8,"#9aa3b5")+r(3,20,10,12,"#9aa3b5")+r(6,23,4,7,"#f4f7fb")+r(2,9,12,10,"#9aa3b5")+r(2,6,3,3,"#9aa3b5")+r(11,6,3,3,"#9aa3b5")+r(4,12,2,3,"#2fae5d")+r(10,12,2,3,"#2fae5d")+r(7,15,2,1,"#ff9fb5")+r(0,15,2,1,"#f4f7fb")+r(14,15,2,1,"#f4f7fb")+r(4,31,3,3,"#f4f7fb")+r(9,31,3,3,"#f4f7fb"),
+crow:()=>r(5,28,1,6,"#ffd23f")+r(10,28,1,6,"#ffd23f")+r(3,16,10,13,"#2b2350")+r(0,17,3,8,"#3d3470","ar")+r(13,17,3,8,"#3d3470","ar")+r(4,8,8,9,"#2b2350")+r(5,10,2,2,"#fff")+r(9,10,2,2,"#fff")+r(6,13,4,3,"#ffd23f"),
+clock:()=>r(3,26,2,8,EY)+r(11,26,2,8,EY)+r(1,3,5,4,"#ffd23f")+r(10,3,5,4,"#ffd23f")+r(7,1,2,3,EY)+r(1,7,14,20,"#f0336b")+r(3,9,10,12,"#fff")+r(7,11,1,5,EY)+r(7,15,4,1,EY)+r(4,22,2,2,EY)+r(10,22,2,2,EY)+r(7,24,2,1,EY),
+cloud:()=>r(3,2,10,5,"#7f8aa3")+r(0,6,16,9,"#7f8aa3")+r(3,8,3,1,EY)+r(10,8,3,1,EY)+r(4,9,2,2,EY)+r(10,9,2,2,EY)+r(6,12,4,1,EY)+r(3,17,1,4,"#8fd8ff","dr")+r(8,19,1,4,"#8fd8ff","dr")+r(12,16,1,4,"#8fd8ff","dr"),
+bus:()=>r(-8,6,32,3,"#c95f1a")+r(-8,8,32,22,"#ff8a3d")+r(-5,11,6,7,"#8fd8ff")+r(3,11,6,7,"#8fd8ff")+r(11,11,6,7,"#8fd8ff")+r(19,11,4,17,"#fff3c4")+r(-8,21,27,2,"#fff")+r(22,23,2,3,"#ffd23f")+r(-4,28,6,6,EY)+r(-2,30,2,2,"#c8c9d6")+r(13,28,6,6,EY)+r(15,30,2,2,"#c8c9d6"),
+frog:()=>r(0,31,5,3,"#2fae5d")+r(11,31,5,3,"#2fae5d")+r(2,20,12,12,"#2fae5d")+r(5,24,6,7,"#c9f2a0")+r(1,12,14,10,"#2fae5d")+r(2,8,4,5,"#2fae5d")+r(10,8,4,5,"#2fae5d")+r(3,10,2,2,EY)+r(11,10,2,2,EY)+r(4,18,8,1,EY),
+vend:()=>r(0,2,16,32,"#f0336b")+r(0,2,16,2,"#c22a63")+r(2,5,12,13,"#fff")+r(3,6,2,4,"#12b5c9")+r(6,6,2,4,"#ffd23f")+r(9,6,2,4,"#2fae5d")+r(3,12,2,4,"#ff8a3d")+r(6,12,2,4,"#6a48f2")+r(9,12,2,4,"#12b5c9")+r(12,8,1,2,"#ffd23f")+r(4,20,2,2,"#fff")+r(9,20,2,2,"#fff")+r(3,25,10,5,EY)+r(5,27,6,1,"#555a6e"),
+pot:()=>r(5,6,1,6,"#fff","dr up")+r(10,4,1,7,"#fff","dr up")+r(-2,19,3,3,EY)+r(15,19,3,3,EY)+r(1,16,14,16,"#555a6e")+r(0,14,16,3,EY)+r(2,15,12,2,"#c9762b")+r(4,21,2,2,"#fff")+r(10,21,2,2,"#fff")+r(6,25,4,1,"#fff")+r(3,32,3,2,EY)+r(10,32,3,2,EY)};
+const spr=(who,x,sc,cls)=>'<g class="ch '+who+" "+(cls||"")+'" transform="translate('+x+" "+(78-34*sc)+") scale("+sc+')"><g class="chi">'+(PPL[who]?person(PPL[who]):ANI[who]())+'</g></g>';
+const MARKS='<circle class="mk ok" cx="80" cy="42" r="27" fill="none" stroke="#1fd39a" stroke-width="7"/><path class="mk ng" d="M55 17 105 67M105 17 55 67" stroke="#ff3b5c" stroke-width="8" fill="none"/>';
+function scene(bg,actors,cls){const W=160,wd="#7a5230";let s="";
+  const win=(x,y,sky,orb)=>r(x,y,26,20,wd)+r(x+2,y+2,22,16,sky)+r(x+15,y+4,6,6,orb)+r(x+12,y+2,2,16,wd);
+  const room=(wall,floor)=>r(0,0,W,70,wall)+r(0,70,W,20,floor)+r(0,69,W,1,"#2b235033");
+  const tree=x=>r(x+8,44,5,18,wd)+r(x,28,21,18,"#2fae5d")+r(x+3,24,15,5,"#2fae5d")+r(x+4,32,4,4,"#5fd08a");
+  const bed=()=>r(8,56,52,8,wd)+r(6,46,4,26,wd)+r(58,52,4,20,wd)+r(11,49,13,7,"#ffffff")+r(24,51,34,7,"#ff8fb0")+r(24,51,34,2,"#ffc2d4");
+  const outside=(sky,rain)=>{let o=r(0,0,W,62,sky)+(rain?"":r(134,8,12,12,"#ffd23f"))+r(20,12,22,6,rain?"#dfe5ee":"#fff")+r(26,8,10,4,rain?"#dfe5ee":"#fff")+r(84,18,18,5,rain?"#dfe5ee":"#fff")
+      +r(6,34,30,28,"#ffb0c6")+r(4,28,34,6,"#c22a63")+r(11,42,8,8,"#fff6c2")+r(24,48,7,14,wd)+r(108,30,36,32,"#fff3c4")+r(106,24,40,6,"#6a48f2")+r(114,38,8,8,"#8fd8ff")+r(130,38,8,8,"#8fd8ff")+r(122,50,8,12,wd)
+      +tree(52)+r(0,62,W,6,"#6fd08a")+r(0,68,W,22,"#8c8fa3");
+    for(let i=0;i<6;i++)o+=r(6+i*28,82,14,2,"#fff");
+    if(rain)for(let i=0;i<26;i++)o+=r((i*37)%157,(i*23)%60,1,4,"#eef6ff","dr");return o};
+  if(bg==="bed")s=room("#ffe3b0","#c98d55")+win(112,14,"#8fd8ff","#ffd23f")+bed()+r(74,16,12,12,"#fff")+r(79,18,2,5,"#2b2350")+r(79,22,4,2,"#2b2350")+r(66,74,64,6,"#12b5c9");
+  else if(bg==="night")s=room("#3b3566","#5a4636")+win(112,14,"#1a1533","#fff6c2")+bed()+r(78,38,10,5,"#ffd23f")+r(82,43,2,27,wd)+r(66,74,64,6,"#6a48f2");
+  else if(bg==="kitchen")s=room("#c9f2e3","#e0c9a0")+win(14,14,"#8fd8ff","#ffd23f")+r(130,24,22,46,"#f4f7fb")+r(130,42,22,1,"#9aa3b5")+r(133,30,2,8,"#9aa3b5")+r(133,46,2,8,"#9aa3b5")+r(86,58,38,4,"#a86b3c")+r(88,62,3,16,"#a86b3c")+r(119,62,3,16,"#a86b3c")+r(91,55,11,3,"#fff")+r(93,52,7,3,"#e8a84c")+r(109,51,5,7,"#f0336b");
+  else if(bg==="street")s=outside("#8fd8ff");
+  else if(bg==="rain")s=outside("#9aa7bd",1);
+  else if(bg==="station")s=r(0,0,W,70,"#8fd8ff")+r(96,10,20,5,"#fff")+r(54,34,110,36,"#f4f7fb")+r(54,30,110,4,"#9aa3b5")+r(54,57,110,5,"#12b5c9")+r(62,40,16,12,"#8fd8ff")+r(84,40,16,12,"#8fd8ff")+r(140,40,16,12,"#8fd8ff")+r(110,40,20,30,"#dfe5ee")+r(119,40,2,30,"#9aa3b5")+r(16,30,3,40,"#555a6e")+r(4,20,40,13,"#fff")+r(4,31,40,2,"#12b5c9")+'<text x="24" y="30" font-size="9" font-weight="700" text-anchor="middle" fill="#2b2350">えき</text>'+r(0,70,W,20,"#c8c9d6")+r(0,70,W,2,"#ffd23f");
+  else if(bg==="class")s=room("#fff3c4","#d9b991")+r(38,8,84,38,wd)+r(41,11,78,32,"#2f6b4f")+r(48,18,30,2,"#e8f5ee")+r(48,24,44,2,"#e8f5ee")+r(48,30,22,2,"#e8f5ee")+r(100,43,10,2,"#fff")+r(108,58,30,3,"#a86b3c")+r(110,61,3,17,"#a86b3c")+r(133,61,3,17,"#a86b3c")+r(16,58,30,3,"#a86b3c")+r(18,61,3,17,"#a86b3c")+r(41,61,3,17,"#a86b3c")+r(22,54,10,4,"#12b5c9");
+  else if(bg==="shop"){s=room("#eaf6ff","#dcdce8");const pc=["#f0336b","#ffd23f","#2fae5d","#12b5c9","#ff8a3d","#6a48f2"];
+    for(let k=0;k<2;k++){s+=r(6,30+k*22,96,3,wd);for(let i=0;i<11;i++)s+=r(9+i*8.5,21+k*22+(i%3),6,9-(i%3),pc[(i+k*2)%6])}
+    s+=r(118,50,38,20,"#f0336b")+r(116,47,42,3,"#2b2350")+r(126,38,13,9,"#2b2350")+r(128,40,9,3,"#8fd8ff")}
+  else if(bg==="cafe")s=room("#ffd9b8","#8a5a3c")+r(104,0,2,12,"#2b2350")+r(97,12,16,6,"#ffd23f")+r(18,16,26,18,wd)+r(20,18,22,14,"#8fd8ff")+r(20,26,22,6,"#6fd08a")+r(84,58,48,4,"#a86b3c")+r(106,62,4,16,"#a86b3c")+r(112,52,12,6,"#fff")+r(114,50,8,2,"#e8a84c")+r(128,50,3,8,"#12b5c9");
+  else if(bg==="park"){s=r(0,0,W,60,"#8fd8ff")+r(134,8,12,12,"#ffd23f")+r(30,12,22,6,"#fff")+r(0,60,W,30,"#6fd08a")+r(0,76,W,8,"#e8d6a8")+tree(8).replace(/y="(\d+)"/g,(m,y)=>'y="'+(+y-2)+'"')+tree(126).replace(/y="(\d+)"/g,(m,y)=>'y="'+(+y-2)+'"')+r(100,62,26,3,wd)+r(102,65,2,7,wd)+r(122,65,2,7,wd);
+    for(let i=0;i<14;i++)s+=r(34+i*7+(i%2)*2,64+(i%3)*3,2,2,["#f0336b","#ffd23f","#fff"][i%3])}
+  else if(bg==="cinema"){s=room("#2a2140","#3a2f55")+r(34,6,112,48,"#f4f7fb")+r(38,10,104,40,"#8fd8ff")+r(38,38,104,12,"#6fd08a")+r(110,16,10,10,"#ffd23f")+r(56,26,16,12,"#ffb0c6")+r(54,22,20,5,"#c22a63");for(let i=0;i<9;i++)s+=r(2+i*18,80,14,10,"#c22a63")}
+  return'<svg class="scn '+(cls||"")+'" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Story scene">'+s+actors+r(0,0,160,90,"#ff3b5c","red")+'</svg>'}
+function storyMenu(){stop();gm=null;const P=S.story||{};
+  $("stage").innerHTML='<div class="meta"><span>Story · ものがたり</span><span>Hana\'s days in Japan</span></div>'+scene("street",spr("dog",98,1)+spr("hana",60,1))+'<p class="sub">Hana walks through her day. When someone appears, choose the right Japanese. · Piliin ang tamang sagot kapag may lumitaw!</p><div class="gm">'+ST.map((c,i)=>{const open=i===0||P[i-1]!=null;return'<button class="gbtn" data-c="'+i+'"'+(open?"":" disabled")+'><b>Day '+(i+1)+" · "+c.t+'</b><span>'+c.en+'</span><em>'+(open?(P[i]!=null?"★ "+P[i]+" / "+c.sc.length:"Not played yet"):"Finish Day "+i+" to unlock")+'</em></button>'}).join("")+'</div>';
+  document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>storyPlay(+b.dataset.c))}
+function storyPlay(ci){stop();const c=ST[ci],n=c.sc.length,g=gm={k:"story",i:0,stars:0,enc:false};
+  const head=()=>'<div class="meta"><span>Day '+(ci+1)+" · "+c.t+'</span><span>Scene '+(g.i+1)+" of "+n+" · ★ "+g.stars+'</span></div>';
+  const again=(e,cl)=>{if(e){e.classList.remove(cl);e.getBoundingClientRect();e.classList.add(cl)}};
+  const fin=()=>{S.story=S.story||{};if(S.story[ci]==null||g.stars>S.story[ci])S.story[ci]=g.stars;save();gm=null;
+    $("stage").innerHTML='<div class="meta"><span>Day '+(ci+1)+" · "+c.t+'</span><span>Complete</span></div>'+scene("park",spr("dog",96,1,"happy")+spr("hana",62,1,"happy"))+'<div class="score" style="font-size:56px">★ '+g.stars+" / "+n+'</div><p class="back">Day complete! · Tapos na ang araw!<em>You get a star for every answer that is right on the first try.</em></p><div class="row">'+(ST[ci+1]?'<button class="go" id="nd">Day '+(ci+2)+'<small>'+ST[ci+1].en+'</small></button>':"")+'<button id="rd">Play again<small>Laro ulit</small></button><button id="ad">All days<small>Lahat ng araw</small></button></div>';
+    if(ST[ci+1])$("nd").onclick=()=>storyPlay(ci+1);$("rd").onclick=()=>storyPlay(ci);$("ad").onclick=storyMenu};
+  const walk=()=>{if(gm!==g)return;if($("stage").getBoundingClientRect().top<0)$("stage").scrollIntoView();if(g.i>=n)return fin();const s=c.sc[g.i],i=g.i;g.enc=false;
+    $("stage").innerHTML=head()+scene(s[0],spr("hana",64,1,"in"),s[0]==="rain"?"rain":"")+'<div class="msg"><b>'+s[1]+'</b><span>'+s[2]+'</span></div><div class="row"><button id="skip">Skip the walk<small>Laktawan</small></button></div>';
+    const go=()=>{if(gm===g&&g.i===i&&!g.enc){g.enc=true;enc()}};$("skip").onclick=go;setTimeout(go,2400)};
+  const enc=()=>{const s=c.sc[g.i],w=WHO[s[3]],foe=cl=>spr(s[3],PPL[s[3]]?68:64,PPL[s[3]]?1.7:2,"foe "+cl);
+    if(s[6]==="match"||s[6]==="sent"){const m=s[6]==="match";
+      $("stage").innerHTML=head()+scene(s[0],foe(""),"flash")+'<div class="msg"><b>'+w[0]+'が あらわれた！</b><span>'+w[1]+' appeared!</span><b style="margin-top:8px">'+s[4]+'</b><span>'+s[5]+'</span></div><div class="row"><button class="go" id="acc">Accept the battle<small>Tanggapin ang hamon</small></button></div>';
+      const done=v=>{gm=g;const win=m?v<=45:v===3;if(win)g.stars++;tick();
+        $("stage").innerHTML=head()+scene(s[0],foe(win?"":"happy")+MARKS)+'<div class="msg"><b>'+w[0]+(win?"に かった！":"に まけた…")+'</b><span>'+(win?"You won the battle!":w[1]+" won this time...")+'</span><b style="margin-top:8px">'+(m?"Time "+mmss(v):"Score "+v+" / 3")+'</b><span>'+(m?"Finish in 45 seconds or less to win a star.":"Get all three right to win a star.")+'</span></div><div class="row"><button class="go" id="next">'+(g.i+1<n?"Keep walking":"Finish the day")+'<small>Susunod</small></button></div>';
+        again(document.querySelector(win?".mk.ok":".mk.ng"),"on");$("next").onclick=()=>{g.i++;walk()}};
+      $("acc").onclick=()=>m?startMatch(done,"vocab"):startSent(done,3);return}
+    const order=shuffle(s[7].map((_,i)=>i)),a=order.indexOf(0);let first=true,lock=false;
+    $("stage").innerHTML=head()+scene(s[0],foe("")+MARKS,"flash")+'<div class="msg" id="msg"></div><div class="ask">'+s[6]+'</div><div class="opts">'+order.map((o,i)=>'<button class="opt" data-i="'+i+'"><i>'+(i+1)+'</i><span>'+s[7][o]+'</span></button>').join("")+'</div><div class="fb" id="fb"></div><div class="row" id="nextRow" hidden><button class="go" id="next">'+(g.i+1<n?"Keep walking":"Finish the day")+'<small>Susunod</small></button>'+listenBtn()+'</div>';
+    const say=(j,e,fill)=>$("msg").innerHTML='<b>'+j+'</b><span>'+e+'</span><b style="margin-top:8px">'+sent(s[4],fill)+'</b><span>'+s[5]+'</span>';
+    const pose=p=>{const e=document.querySelector(".scn .foe");e.setAttribute("class","ch "+s[3]+" foe");e.getBoundingClientRect();e.setAttribute("class","ch "+s[3]+" foe "+p)};
+    say(w[0]+"が あらわれた！",w[1]+" appeared!");
+    const bs=[...document.querySelectorAll(".opt")];
+    bs.forEach(b=>b.onclick=()=>{if(gm!==g||lock)return;const ok=+b.dataset.i===a;if(first)tick();
+      document.querySelectorAll(".mk").forEach(m=>m.classList.remove("on"));
+      if(ok){lock=true;b.classList.add("right");bs.forEach(o=>o.disabled=true);if(first)g.stars++;pose("happy");again(document.querySelector(".mk.ok"),"on");
+        say(w[2],w[3],s[7][0]);$("fb").innerHTML='<b class="o">Correct · Tama!</b> '+s[8];
+        $("nextRow").hidden=false;$("next").onclick=()=>{g.i++;walk()};if($("say"))$("say").onclick=()=>speak(s[4].replace("＿＿",s[7][0]).replace(/[「」！？]/g," "))}
+      else{first=false;b.classList.add("wrong");b.disabled=true;pose("bite");again(document.querySelector(".mk.ng"),"on");again(document.querySelector(".scn"),"hit");
+        say(w[4],w[5]);$("fb").innerHTML='<b class="x">Not quite · Mali.</b> Try again · Subukan ulit.'}})};
+  walk()}
 function stats(){
   let st=0;const start=S.days[day()]?0:1;for(let i=start;S.days[day(i)];i++)st++;
   let tot=0,ok=0,h="";
@@ -364,7 +534,8 @@ function render(){
   document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;save();render()});
   document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{S.deck=b.dataset.d;cur=null;save();render()});
   flipped=false;stop();gm=null;stats();
-  if(S.mode==="flash")flash();else if(S.mode==="game")gameMenu();else startQuiz();
+  const st=S.mode==="story";$("decks").hidden=st;document.querySelector(".ach").hidden=st;$("achBar").parentNode.hidden=st;
+  if(S.mode==="flash")flash();else if(S.mode==="game")gameMenu();else if(S.mode==="story")storyMenu();else startQuiz();
 }
 let armed=0;
 $("reset").onclick=()=>{if(Date.now()-armed<4000){S.items={};S.days={};save();$("reset").textContent="Reset progress";armed=0;cur=null;render()}else{armed=Date.now();$("reset").textContent="Tap again to erase all progress"}};
