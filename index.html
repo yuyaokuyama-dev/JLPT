@@ -48,6 +48,9 @@ button:active{transform:translateY(3px);box-shadow:none}
 .tabs button[aria-pressed=true]{box-shadow:0 3px 0 color-mix(in srgb,var(--shu) 60%,#000)}
 button[aria-pressed=true]{background:var(--shu);border-color:var(--shu);color:light-dark(#fff,#1a0f0d);font-weight:700}
 button[aria-pressed=true] small{color:inherit}
+.ach{display:flex;justify-content:space-between;gap:10px;margin-top:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.bar{height:16px;border-radius:99px;background:var(--card);border:2px solid var(--ink);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:var(--sky);transition:width .3s}
 .work{display:grid;gap:22px;margin-top:16px}
 @media(min-width:860px){.work{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}}
 .card{background:var(--card);border:2px solid var(--ink);border-radius:22px;padding:18px;text-align:center;box-shadow:0 7px 0 var(--sun)}
@@ -101,20 +104,22 @@ aside p{margin:0 0 12px;color:var(--muted);font-size:14px}
   <div class="stats">
     <div><b id="sStreak">0</b><span>day streak</span></div>
     <div><b id="sToday">0</b><span>answers today</span></div>
-    <div><b id="sLearn">0%</b><span>learned</span></div>
+    <div><b id="sLearn">0%</b><span>cleared</span></div>
   </div>
 </div></header>
 
 <main class="gut"><div class="in">
   <div class="tabs" id="tabs"></div>
   <div class="decks" id="decks"></div>
+  <div class="ach"><span id="achName"></span><span id="achNum"></span></div>
+  <div class="bar"><i id="achBar"></i></div>
   <div class="work">
     <section class="card" id="stage" aria-live="polite"></section>
     <aside>
       <h2>Progress sheet · 進み具合</h2>
-      <p>One bubble per item. Answer an item correctly three times and its bubble is filled in.</p>
+      <p>One bubble per item. A correct answer fills the bubble and that item stops coming back. A wrong answer brings it back.</p>
       <div id="prog"></div>
-      <div class="key"><span><span class="cells"><i></i></span>new</span><span><span class="cells"><i class="h"></i></span>learning</span><span><span class="cells"><i class="f"></i></span>learned</span></div>
+      <div class="key"><span><span class="cells"><i></i></span>new</span><span><span class="cells"><i class="h"></i></span>missed</span><span><span class="cells"><i class="f"></i></span>cleared</span></div>
       <button class="reset" id="reset">Reset progress</button>
       <p style="margin-top:12px">Progress is saved in this browser on this device. Use the same browser each time.</p>
     </aside>
@@ -173,7 +178,15 @@ function mark(id,ok){const r=rec(id);if(ok){r.b=Math.min(5,r.b+1);r.c++}else{r.b
 function pick(list,n,avoid){
   const pool=list.filter(x=>x.id!==avoid).map(x=>({x,k:Math.pow(Math.random(),1/(6-box(x.id)))}));
   pool.sort((a,b)=>b.k-a.k);return pool.slice(0,n).map(p=>p.x)}
-const missed=()=>DECKS[S.deck].items.filter(x=>{const r=S.items[x.id];return r&&r.w>0&&r.b<3});
+const done=x=>box(x.id)>=1;
+const todo=()=>DECKS[S.deck].items.filter(x=>!done(x));
+const missed=()=>DECKS[S.deck].items.filter(x=>{const r=S.items[x.id];return r&&r.w>0&&r.b<1});
+function complete(){
+  const d=DECKS[S.deck],next=Object.keys(DECKS).find(k=>DECKS[k].items.some(x=>!done(x)));Q=null;cur=null;
+  $("stage").innerHTML='<div class="meta"><span>'+d.name+" · "+d.jp+'</span><span>Complete</span></div><div class="score">100%</div><p class="back">Deck cleared! · Tapos na!<em>You answered all '+d.items.length+' items correctly.</em></p><div class="row">'+(next?'<button class="go" id="nextDeck">Next: '+DECKS[next].name+'<small>'+DECKS[next].jp+'</small></button>':'')+'<button id="redo">Study this deck again<small>Ulitin ang deck</small></button></div>';
+  if(next)$("nextDeck").onclick=()=>{S.deck=next;save();render()};
+  $("redo").onclick=()=>{d.items.forEach(x=>{if(S.items[x.id]){S.items[x.id].b=0;S.items[x.id].w=0}});save();render()};
+}
 function fit(t){const n=[...t].length;if(n<=1)return"clamp(120px,34vw,190px)";return"min("+(n<=2?128:n<=4?88:60)+"px,calc((100vw - 120px)/"+n+"))"}
 const one=t=>[...t].length<=1;
 function sent(q,fill){return q.replace("＿＿",fill?"<u>"+fill+"</u>":"<u>　　　</u>")}
@@ -183,7 +196,8 @@ const listenBtn=()=>canSpeak?'<button id="say">Listen<small>Pakinggan</small></b
 
 let cur=null,flipped=false,Q=null;
 function flash(){
-  const d=DECKS[S.deck];if(!cur||!d.items.includes(cur))cur=pick(d.items,1)[0];
+  const d=DECKS[S.deck];if(!cur||!d.items.includes(cur)||done(cur))cur=pick(todo(),1)[0];
+  if(!cur)return complete();
   const g=S.deck==="grammar",it=cur;
   const front=g?'<div class="sent">'+sent(it.front)+'</div>':'<div class="big nw" style="font-size:'+fit(it.front)+'">'+it.front+'</div>';
   const back=g?'<div class="back"><div class="sent">'+sent(it.front,it.opts[it.a])+'</div><em>'+it.meaning+'</em><em>'+it.note+'</em></div>'
@@ -196,7 +210,7 @@ function flash(){
   $("sq").onclick=fl;$("sq").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();fl()}};
   if($("flip"))$("flip").onclick=fl;
   if($("say"))$("say").onclick=()=>speak(g?it.front.replace("＿＿",it.opts[it.a]):(S.deck==="kana"?it.front:it.reading));
-  const nx=ok=>{mark(it.id,ok);cur=pick(d.items,1,it.id)[0];flipped=false;flash()};
+  const nx=ok=>{mark(it.id,ok);const t=todo();cur=pick(t,1,t.length>1?it.id:null)[0]||null;flipped=false;flash()};
   if($("yes"))$("yes").onclick=()=>nx(true);
   if($("no"))$("no").onclick=()=>nx(false);
 }
@@ -216,13 +230,14 @@ function makeQ(it,all){
 }
 function big(t){return'<div class="big nw" style="font-size:'+fit(t)+'">'+t+'</div>'}
 function startQuiz(){
-  const d=DECKS[S.deck],src=S.mode==="miss"?missed():d.items;
+  const d=DECKS[S.deck],src=S.mode==="miss"?missed():todo();
+  if(S.mode!=="miss"&&!src.length)return complete();
   if(!src.length){Q=null;$("stage").innerHTML='<div class="meta"><span>'+d.name+" · "+d.jp+'</span></div><div class="score" style="font-size:44px">No mistakes to review</div><p class="sub">Wala pang mali dito. Items you get wrong in '+d.name+' will wait for you here.</p><div class="row"><button class="go" id="toq">Start a quiz<small>Magsimula ng pagsusulit</small></button></div>';$("toq").onclick=()=>{S.mode="quiz";save();render()};return}
   Q={qs:pick(src,Math.min(10,src.length)).map(it=>makeQ(it,d.items)),i:0,score:0,done:false};quiz()}
 function quiz(){
   const d=DECKS[S.deck];
   if(Q.i>=Q.qs.length){const n=Q.qs.length,p=Q.score/n;
-    $("stage").innerHTML='<div class="meta"><span>'+d.name+" · "+d.jp+'</span><span>Result</span></div><div class="score">'+Q.score+" / "+n+'</div><p class="back">'+(p===1?"Perfect! · Ang galing!":p>=.7?"Well done! · Magaling!":"Keep going! · Kaya mo 'yan!")+'<em>'+(p===1?"Every answer correct.":"Missed items are waiting under Review mistakes.")+'</em></p><div class="row"><button class="go" id="again">Another round<small>Isa pa</small></button></div>';
+    $("stage").innerHTML='<div class="meta"><span>'+d.name+" · "+d.jp+'</span><span>Result</span></div><div class="score">'+Q.score+" / "+n+'</div><p class="back">'+(p===1?"Perfect! · Ang galing!":p>=.7?"Well done! · Magaling!":"Keep going! · Kaya mo 'yan!")+'<em>'+(todo().length?todo().length+" items left in this deck. Missed ones will come back.":"Nothing left in this deck.")+'</em></p><div class="row"><button class="go" id="again">Another round<small>Isa pa</small></button></div>';
     $("again").onclick=startQuiz;return}
   const q=Q.qs[Q.i];
   $("stage").innerHTML='<div class="meta"><span>'+d.name+" · "+d.jp+'</span><span>Question '+(Q.i+1)+" of "+Q.qs.length+" · Score "+Q.score+'</span></div>'
@@ -239,9 +254,10 @@ function quiz(){
 function stats(){
   let st=0;const start=S.days[day()]?0:1;for(let i=start;S.days[day(i)];i++)st++;
   let tot=0,ok=0,h="";
-  for(const k in DECKS){const d=DECKS[k],n=d.items.filter(x=>box(x.id)>=3).length;tot+=d.items.length;ok+=n;
-    h+='<div class="dk"><div>'+d.name+" · "+d.jp+'<span>'+n+" / "+d.items.length+'</span></div><div class="cells">'+d.items.map(x=>{const b=box(x.id);return'<i'+(b>=3?' class="f"':b>0?' class="h"':"")+'></i>'}).join("")+'</div></div>'}
-  $("prog").innerHTML=h;$("sStreak").textContent=st;$("sToday").textContent=S.days[day()]||0;$("sLearn").textContent=Math.round(ok/tot*100)+"%";
+  for(const k in DECKS){const d=DECKS[k],n=d.items.filter(done).length;tot+=d.items.length;ok+=n;
+    h+='<div class="dk"><div>'+d.name+" · "+d.jp+'<span>'+n+" / "+d.items.length+'</span></div><div class="cells">'+d.items.map(x=>{const r=S.items[x.id];return'<i'+(done(x)?' class="f"':r&&r.w>0?' class="h"':"")+'></i>'}).join("")+'</div></div>'}
+  $("prog").innerHTML=h;$("sStreak").textContent=st;$("sToday").textContent=S.days[day()]||0;$("sLearn").textContent=Math.floor(ok/tot*100)+"%";
+  const cd=DECKS[S.deck],cn=cd.items.filter(done).length,cp=Math.floor(cn/cd.items.length*100);$("achName").textContent=cd.name+" · "+cd.jp;$("achNum").textContent=cn+" / "+cd.items.length+" cleared · "+cp+"%";$("achBar").style.width=cp+"%";
 }
 function render(){
   $("tabs").innerHTML=MODES.map(m=>'<button data-m="'+m[0]+'" aria-pressed="'+(S.mode===m[0])+'">'+m[1]+'<small>'+m[2]+'</small></button>').join("");
