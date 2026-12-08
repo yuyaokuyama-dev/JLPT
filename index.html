@@ -37,7 +37,12 @@ h1 small{display:block;font-size:15px;font-weight:400;letter-spacing:0;margin-to
 .stats b{display:block;color:var(--sun);font-size:26px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
 .stats span{font-size:14px;font-weight:700}
 main{padding-block:18px 40px}
-.tabs,.decks{display:flex;flex-wrap:wrap;gap:8px}
+.tabs,.decks,.lvls{display:flex;flex-wrap:wrap;gap:8px}
+.lvls button{flex:1 1 0;border-radius:14px;padding:6px 4px;font-weight:900;font-size:18px}
+.lvls button small{font-weight:400}
+.lvls button[aria-pressed=true]{background:var(--vio);border-color:var(--vio);box-shadow:0 3px 0 color-mix(in srgb,var(--vio) 60%,#000)}
+.lvls button:disabled{opacity:.45;cursor:default;box-shadow:none}
+.lvnote{margin:8px 0 14px;font-size:14px;color:var(--muted)}
 .decks{margin-top:10px}
 button{font:inherit;color:inherit;cursor:pointer;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);padding:9px 16px;min-height:44px;line-height:1.2;box-shadow:0 3px 0 var(--line)}
 button small{display:block;font-size:13px;color:var(--muted)}
@@ -123,9 +128,55 @@ button[aria-pressed=true] small{color:inherit}
 @keyframes leave{to{transform:translateX(130px)}}
 @keyframes flash{0%,40%,80%{filter:invert(1)}20%,60%,100%{filter:none}}
 @keyframes pop{0%{opacity:0;transform:scale(.3)}12%{opacity:1;transform:scale(1.12)}22%,65%{opacity:1;transform:scale(1)}100%{opacity:.3;transform:scale(1)}}
+.stamp{display:inline-block;box-sizing:border-box;width:40px;height:40px;line-height:36px;border:2px solid #e0312b;border-radius:50%;background:#fff;color:#e0312b;font-size:13px;font-weight:900;font-style:normal;text-align:center;transform:rotate(-12deg);margin-right:6px}
+.stamp.gold{border-color:#b07a00;color:#8a5f00;background:#ffe9a6}
+.stamp.big{width:108px;height:108px;line-height:98px;font-size:34px;border-width:5px;margin:14px 0 0}
+.score.pf{color:light-dark(#a06e00,#ffd23f)}
+.rollwin{position:relative;height:230px;overflow:hidden;background:#1a1533;color:#fff;border-radius:14px;margin-top:10px}
+.roll.gold .rollwin{background:linear-gradient(#4a3500,#1a1533);outline:3px solid #ffd23f}
+.roll.gold .scn{border-color:#ffd23f}
+.rolltrack{padding:14px;text-align:center}
+.rolltrack p{margin:0 0 10px;font-size:16px}
+.rolltrack p.h{font-size:23px;font-weight:900;color:#ffd23f;margin-top:18px}
+.cf{position:absolute;top:-12px;width:8px;height:8px;display:none}
+@media(prefers-reduced-motion:reduce){.rollwin{height:auto}}
+@media(prefers-reduced-motion:no-preference){
+.rolltrack{animation:roll 8s linear forwards}
+.gold .rolltrack{animation-duration:13s}
+.cf{display:block;animation:cf 2.4s linear infinite}
+.pon{animation:pon .5s ease-out}
+}
+@keyframes roll{from{transform:translateY(230px)}to{transform:translateY(-100%)}}
+@keyframes cf{to{transform:translateY(250px) rotate(360deg)}}
+@keyframes pon{from{transform:rotate(-12deg) scale(2.6);opacity:0}}
 .oni{display:block;width:96px;height:96px;margin:12px auto 0}
 .oni rect{shape-rendering:crispEdges}
-.hud{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:19px;margin-top:8px;font-variant-numeric:tabular-nums}
+.tiles4{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}
+.tile{background:var(--pale);border-radius:14px;padding:10px 12px;text-align:left}
+.tile b{display:block;font-size:28px;font-weight:900;line-height:1.1}
+.tile span{font-size:14px;color:var(--muted)}
+.sh{font-size:17px;text-align:left;margin:22px 0 8px}
+.days{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid var(--line);padding-top:20px}
+.dcol{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.dcol i{display:block;width:70%;max-width:24px;background:var(--sky);border-radius:4px 4px 0 0}
+.dcol i.now{background:var(--ink)}
+.dcol span{font-size:13px;font-weight:700}
+.dcol small{position:absolute;top:100%;margin-top:4px;font-size:13px;color:var(--muted);white-space:nowrap}
+.days+.sub{margin-top:26px;text-align:left}
+.drow{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:5px 0}
+.drow .bar{margin:0}
+.drow b{font-variant-numeric:tabular-nums}
+.drow.miss{grid-template-columns:minmax(0,auto) minmax(0,1fr) auto;border-top:1px solid var(--line);padding:8px 0}
+.drow.miss .big{font-size:22px}
+.drow.miss em{font-style:normal;font-size:14px;color:var(--muted)}
+.drow.miss u{text-decoration:none;color:var(--shu)}
+.card .sub{text-align:left}
+.gbtn .stamp{display:inline-block;margin-top:0}
+.gm.st{grid-template-columns:1fr 1fr;gap:8px}
+.gm.st .gbtn{padding:10px 12px}
+.hud span{white-space:nowrap}
+.hud .stamp{width:34px;height:34px;line-height:30px;font-size:12px}
+.hud{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700;font-size:19px;margin-top:8px;font-variant-numeric:tabular-nums}
 .hearts{color:var(--shu);letter-spacing:3px}
 .mg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .mc{border-radius:14px;min-height:72px;padding:6px;font-size:14px;overflow-wrap:anywhere}
@@ -154,14 +205,14 @@ aside p{margin:0 0 12px;color:var(--muted);font-size:14px}
 .key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:10px}
 .key .cells{display:inline-flex;margin:0 4px 0 0}
 .reset{margin-top:14px;font-size:14px;min-height:40px}
-@media(max-width:600px){.scn{position:sticky;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:2}.tabs button small,.decks button small{display:none}.tabs button,.decks button{padding:8px 10px;font-size:14px}.tabs,.decks{gap:5px}.stats b{font-size:22px}.sq{width:min(100%,280px)}}
+@media(max-width:600px){.scn{position:sticky;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:2}.tabs button small,.decks button small{display:none}.tabs button,.decks button{padding:8px 10px;font-size:14px}.tabs,.decks,.lvls{gap:5px}.stats b{font-size:22px}.sq{width:min(100%,280px)}}
 @media(prefers-reduced-motion:no-preference){.sq .big,.sq .back{animation:in .18s ease-out}}
 @keyframes in{from{opacity:0;transform:scale(.96)}}
 </style>
 </head>
 <body>
 <header class="gut"><div class="in">
-  <h1>JLPT N5 Study<small>日本語能力試験 N5 · Mag-aral ng Nihongo araw-araw</small></h1>
+  <h1><span id="hT">JLPT N5 Study</span><small id="hS">日本語能力試験 N5 · Mag-aral ng Nihongo araw-araw</small></h1>
   <div class="stats">
     <div><b id="sStreak">0</b><span>day streak</span></div>
     <div><b id="sToday">0</b><span>answers today</span></div>
@@ -170,6 +221,8 @@ aside p{margin:0 0 12px;color:var(--muted);font-size:14px}
 </div></header>
 
 <main class="gut"><div class="in">
+  <div class="lvls" id="lvls"></div>
+  <p class="lvnote">Clear all 10 Oni test stages to open the next level. · Talunin ang oni para mabuksan ang susunod na level.</p>
   <div class="tabs" id="tabs"></div>
   <div class="decks" id="decks"></div>
   <div class="ach"><span id="achName"></span><span id="achNum"></span></div>
@@ -217,16 +270,69 @@ const G=[["わたしは がくせい＿＿。",["です","ます","を","に"],0
 ["コーヒー＿＿ こうちゃと どちらが すきですか。",["と","を","に","も"],0,"Which do you like, coffee or tea?","A と B と どちらが 〜 compares two things."]];
 const H="あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん",T="アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン";
 const R="a i u e o ka ki ku ke ko sa shi su se so ta chi tsu te to na ni nu ne no ha hi fu he ho ma mi mu me mo ya yu yo ra ri ru re ro wa wo n".split(" ");
-const DECKS={
- vocab:{name:"Vocabulary",jp:"語彙",items:V.map(v=>({id:"v:"+v[0],front:v[0],reading:v[1],meaning:v[2]}))},
- kanji:{name:"Kanji",jp:"漢字",items:K.map(k=>({id:"k:"+k[0],front:k[0],reading:k[1],meaning:k[2]}))},
- grammar:{name:"Grammar",jp:"文法",items:G.map((g,i)=>({id:"g:"+i,front:g[0],opts:g[1],a:g[2],meaning:g[3],note:g[4]}))},
- kana:{name:"Kana",jp:"かな",items:[...H].map((c,i)=>({id:"h:"+c,front:c,reading:R[i],meaning:"hiragana"})).concat([...T].map((c,i)=>({id:"t:"+c,front:c,reading:R[i],meaning:"katakana"})))}
-};
-const MODES=[["flash","Flashcards","Mga flashcard"],["quiz","Quiz","Pagsusulit"],["miss","Mistakes","Balikan ang mga mali"],["game","Games","Mga laro"],["story","Story","Kuwento"],["oni","Oni test","鬼テスト"]];
+const LVD={N4:{
+V:[["意見","いけん","opinion"],["経験","けいけん","experience"],["予定","よてい","plan, schedule"],["約束","やくそく","promise, appointment"],["準備","じゅんび","preparation"],["説明","せつめい","explanation"],["質問","しつもん","question"],["答え","こたえ","answer"],["理由","りゆう","reason"],["意味","いみ","meaning"],["文化","ぶんか","culture"],["歴史","れきし","history"],["世界","せかい","world"],["社会","しゃかい","society"],["工場","こうじょう","factory"],["事務所","じむしょ","office"],["会議","かいぎ","meeting"],["給料","きゅうりょう","salary"],["歯医者","はいしゃ","dentist"],["看護師","かんごし","nurse"],["警察","けいさつ","police"],["空港","くうこう","airport"],["港","みなと","harbor"],["島","しま","island"],["海岸","かいがん","coast"],["森","もり","forest"],["空気","くうき","air"],["季節","きせつ","season"],["台風","たいふう","typhoon"],["地震","じしん","earthquake"],["火事","かじ","fire (disaster)"],["事故","じこ","accident"],["熱","ねつ","fever"],["注射","ちゅうしゃ","injection"],["入院","にゅういん","hospitalization"],["気分","きぶん","mood, feeling"],["心","こころ","heart, mind"],["夢","ゆめ","dream"],["音","おと","sound"],["匂い","におい","smell"],["味","あじ","taste"],["形","かたち","shape"],["指","ゆび","finger"],["髪","かみ","hair"],["首","くび","neck"],["背中","せなか","back (of the body)"],["力","ちから","strength"],["贈り物","おくりもの","gift"],["お祝い","おいわい","celebration"],["お見舞い","おみまい","visiting a sick person"],["祭り","まつり","festival"],["試合","しあい","match, game"],["趣味","しゅみ","hobby"],["興味","きょうみ","interest"],["小説","しょうせつ","novel"],["番組","ばんぐみ","TV program"],["住所","じゅうしょ","address"],["場所","ばしょ","place"],["近所","きんじょ","neighborhood"],["田舎","いなか","countryside"],["都合","つごう","convenience, circumstances"],["最近","さいきん","recently"],["将来","しょうらい","future"],["昔","むかし","long ago"],["集める","あつめる","to collect"],["決める","きめる","to decide"],["調べる","しらべる","to look up, to investigate"],["比べる","くらべる","to compare"],["伝える","つたえる","to tell, to convey"],["届ける","とどける","to deliver"],["育てる","そだてる","to raise, to bring up"],["捨てる","すてる","to throw away"],["壊れる","こわれる","to break, to get broken"],["汚れる","よごれる","to get dirty"],["慣れる","なれる","to get used to"],["間に合う","まにあう","to be in time"],["謝る","あやまる","to apologize"],["選ぶ","えらぶ","to choose"],["運ぶ","はこぶ","to carry"],["驚く","おどろく","to be surprised"],["怒る","おこる","to get angry"],["笑う","わらう","to laugh"],["泣く","なく","to cry"],["踊る","おどる","to dance"],["祈る","いのる","to pray"],["手伝う","てつだう","to help"],["嬉しい","うれしい","glad, happy"],["悲しい","かなしい","sad"],["寂しい","さびしい","lonely"],["恥ずかしい","はずかしい","embarrassed"],["珍しい","めずらしい","rare, unusual"],["優しい","やさしい","kind, gentle"],["厳しい","きびしい","strict"],["深い","ふかい","deep"],["浅い","あさい","shallow"],["苦い","にがい","bitter"],["柔らかい","やわらかい","soft"],["硬い","かたい","hard, stiff"],["複雑","ふくざつ","complicated"],["簡単","かんたん","simple, easy"],["安全","あんぜん","safe"],["危険","きけん","dangerous"],["丁寧","ていねい","polite, careful"],["必要","ひつよう","necessary"],["十分","じゅうぶん","enough"],["特別","とくべつ","special"]],
+K:[["会","カイ・あ(う)","to meet"],["同","ドウ・おな(じ)","same"],["事","ジ・こと","matter, affair"],["自","ジ・シ","oneself"],["社","シャ","company, shrine"],["発","ハツ","to depart, to emit"],["者","シャ・もの","person (who does)"],["地","チ・ジ","ground, land"],["業","ギョウ","business, industry"],["方","ホウ・かた","direction, way"],["新","シン・あたら(しい)","new"],["場","ジョウ・ば","place"],["員","イン","member"],["立","リツ・た(つ)","to stand"],["開","カイ・あ(ける)・ひら(く)","to open"],["力","リョク・ちから","power"],["問","モン・と(う)","question"],["代","ダイ・か(わる)","generation, to replace"],["明","メイ・あか(るい)","bright"],["動","ドウ・うご(く)","to move"],["京","キョウ","capital city"],["通","ツウ・とお(る)・かよ(う)","to pass, to commute"],["理","リ","reason, logic"],["体","タイ・からだ","body"],["田","デン・た","rice field"],["主","シュ・おも・ぬし","main, master"],["題","ダイ","topic, title"],["意","イ","mind, intention"],["不","フ","not, un-"],["作","サク・つく(る)","to make"],["用","ヨウ・もち(いる)","use, errand"],["度","ド・たび","degree, times"],["強","キョウ・つよ(い)","strong"],["公","コウ・おおやけ","public"],["持","ジ・も(つ)","to hold"],["野","ヤ・の","field, plain"],["思","シ・おも(う)","to think"],["家","カ・いえ・や","house, family"],["世","セ・セイ・よ","world, era"],["多","タ・おお(い)","many"],["正","セイ・ショウ・ただ(しい)","correct"],["院","イン","institution"],["心","シン・こころ","heart"],["界","カイ","boundary, world of"],["教","キョウ・おし(える)","to teach"],["文","ブン・モン","sentence, writing"],["元","ゲン・ガン・もと","origin"],["重","ジュウ・おも(い)","heavy"],["近","キン・ちか(い)","near"],["考","コウ・かんが(える)","to consider"],["画","ガ・カク","picture, stroke"],["海","カイ・うみ","sea"],["売","バイ・う(る)","to sell"],["知","チ・し(る)","to know"],["集","シュウ・あつ(める)","to gather"],["別","ベツ・わか(れる)","separate, to part"],["物","ブツ・モツ・もの","thing"],["使","シ・つか(う)","to use"],["品","ヒン・しな","goods"],["計","ケイ・はか(る)","to measure, to plan"],["死","シ・し(ぬ)","to die"],["特","トク","special"],["私","シ・わたし","I, private"],["始","シ・はじ(める)","to begin"],["運","ウン・はこ(ぶ)","to carry, luck"],["終","シュウ・お(わる)","to end"],["台","ダイ・タイ","stand, platform"],["広","コウ・ひろ(い)","wide"],["住","ジュウ・す(む)","to live, to reside"],["真","シン・ま","true"],["有","ユウ・あ(る)","to have, to exist"],["少","ショウ・すく(ない)・すこ(し)","few, a little"],["町","チョウ・まち","town"],["料","リョウ","fee, materials"],["工","コウ・ク","craft, construction"],["建","ケン・た(てる)","to build"],["空","クウ・そら・あ(く)","sky, empty"],["急","キュウ・いそ(ぐ)","to hurry"],["止","シ・と(まる)","to stop"],["送","ソウ・おく(る)","to send"],["切","セツ・き(る)","to cut"],["転","テン・ころ(ぶ)","to turn, to roll"],["研","ケン","to polish, to study"],["究","キュウ","to research"],["楽","ガク・ラク・たの(しい)","music, fun"],["起","キ・お(きる)","to get up"],["着","チャク・き(る)・つ(く)","to wear, to arrive"],["病","ビョウ・やまい","illness"],["質","シツ","quality"],["待","タイ・ま(つ)","to wait"],["試","シ・ため(す)","to try, to test"],["族","ゾク","family, tribe"],["銀","ギン","silver"],["早","ソウ・はや(い)","early"],["映","エイ・うつ(る)","to reflect, to project"],["親","シン・おや・した(しい)","parent, close"],["験","ケン","examination, effect"],["英","エイ","England, excellent"],["医","イ","medicine, doctor"],["仕","シ","to serve"],["去","キョ・さ(る)","to leave, past"],["味","ミ・あじ","taste"],["写","シャ・うつ(す)","to copy, to photograph"],["字","ジ","character, letter"],["答","トウ・こた(える)","to answer"],["夜","ヤ・よる","night"],["音","オン・おと","sound"],["注","チュウ・そそ(ぐ)","to pour, attention"],["帰","キ・かえ(る)","to return"],["古","コ・ふる(い)","old"],["歌","カ・うた","song"],["悪","アク・わる(い)","bad"],["図","ズ・ト","diagram, map"],["屋","オク・や","shop, roof"],["春","シュン・はる","spring"],["夏","カ・なつ","summer"],["秋","シュウ・あき","autumn"],["冬","トウ・ふゆ","winter"],["色","ショク・いろ","color"],["走","ソウ・はし(る)","to run"],["洋","ヨウ","ocean, Western"],["服","フク","clothes"],["堂","ドウ","hall"],["黒","コク・くろ","black"],["赤","セキ・あか","red"],["青","セイ・あお","blue"]],
+G:[["そらが くらいです。あめが ふり＿＿です。",["そう","たい","ながら","かた"],0,"The sky is dark. It looks like it will rain.","Verb stem + そうです = looks like it is about to happen."],
+["わたしは にほんごを はなす＿＿が できます。",["こと","もの","ところ","ため"],0,"I can speak Japanese.","Dictionary form + ことが できます = can do."],
+["この かんじは むずかしくて、よみ＿＿です。",["にくい","やすい","たい","そう"],0,"This kanji is difficult and hard to read.","Verb stem + にくい = hard to do. やすい = easy to do."],
+["まいにち れんしゅうして、にほんごが はなせる＿＿に なりました。",["よう","こと","ため","そう"],0,"I practiced every day and have become able to speak Japanese.","Potential form + ように なりました = have become able to."],
+["しゅくだいを わすれて、せんせいに しか＿＿。",["られました","らせました","りました","れます"],0,"I forgot my homework and was scolded by the teacher.","Passive: しかる → しかられる. The doer is marked with に."],
+["ははは わたしに やさいを たべ＿＿。",["させました","られました","たがりました","てみました"],0,"My mother made me eat vegetables.","Causative: たべる → たべさせる = to make someone eat."],
+["じかんが あれ＿＿、いきます。",["ば","と","たら","なら"],0,"If I have time, I will go.","ば conditional: ある → あれば."],
+["はるに なる＿＿、さくらが さきます。",["と","ば","たら","ても"],0,"When spring comes, the cherry blossoms bloom.","Dictionary form + と = whenever A happens, B always follows."],
+["いくら たべ＿＿、ふとりません。",["ても","たら","れば","ながら"],0,"No matter how much I eat, I do not gain weight.","いくら 〜ても = no matter how much."],
+["かぜの ときは、くすりを のんだ＿＿が いいですよ。",["ほう","こと","もの","とき"],0,"When you have a cold, you had better take medicine.","た-form + ほうが いいです = you had better do."],
+["あしたは あめが ふる＿＿ しれません。",["かも","でも","だけ","しか"],0,"It might rain tomorrow.","〜かも しれません = might."],
+["かぎが かかって いますから、だれも いない＿＿です。",["はず","つもり","ながら","ばかり"],0,"The door is locked, so there should be nobody there.","〜はずです = it is expected that, it should be that."],
+["らいねん にほんへ いく＿＿です。",["つもり","ばかり","まま","あいだ"],0,"I intend to go to Japan next year.","Dictionary form + つもりです = intend to."],
+["いま ごはんを たべた＿＿です。おなかが いっぱいです。",["ばかり","つもり","ため","まえ"],0,"I have just eaten. I am full.","た-form + ばかりです = have just done."],
+["せんせいが かんじを おしえて＿＿。",["くださいました","さしあげました","いただきました","やりました"],0,"The teacher kindly taught me kanji.","〜て くださる = someone of higher status does something for me."],
+["ともだちが わたしに ほんを かして＿＿。",["くれました","あげました","もらいました","やりました"],0,"My friend lent me a book.","〜て くれる = someone does something for me."],
+["わたしは いもうとに ケーキを つくって＿＿。",["あげました","くれました","くださいました","いらっしゃいました"],0,"I made a cake for my little sister.","〜て あげる = I do something for someone."],
+["でんきを つけた＿＿ ねて しまいました。",["まま","ながら","ばかり","あいだ"],0,"I fell asleep with the light still on.","た-form + まま = leaving it in that state."],
+["おんがくを きき＿＿ べんきょうします。",["ながら","まま","たら","ても"],0,"I study while listening to music.","Verb stem + ながら = while doing."],
+["でんしゃに かさを わすれて＿＿。",["しまいました","おきました","あります","ください"],0,"I left my umbrella on the train (unfortunately).","〜て しまいました shows regret or completion."],
+["へやの まどが あけて＿＿。",["あります","います","おきます","しまいます"],0,"The window of the room has been left open.","〜が + transitive verb て-form + あります = the result of someone's action remains."],
+["この くつは ちいさ＿＿ます。",["すぎ","やすい","にくい","そう"],0,"These shoes are too small.","Adjective stem + すぎます = too much."],
+["あの ひとは がくせい＿＿です。",["らしい","そう","よう","ばかり"],0,"That person seems to be a student.","Noun + らしいです = apparently, from what I hear or see."],
+["せんせいに よると、あしたは テストが ある＿＿です。",["そう","たい","ながら","まま"],0,"According to the teacher, there is a test tomorrow.","Plain form + そうです = I heard that."],
+["もっと やさいを たべ＿＿。",["なさい","ないさい","るなさい","てなさい"],0,"Eat more vegetables!","Verb stem + なさい = a firm instruction, often from a parent or teacher."],
+["ここに くるまを とめる＿＿。",["な","ろ","ない","なさい"],0,"Do not park your car here.","Dictionary form + な = a strong prohibition."],
+["あした テストが ある＿＿、きょうは はやく ねます。",["ので","のに","ながら","まで"],0,"There is a test tomorrow, so I will go to bed early today.","〜ので gives a reason."],
+["たくさん べんきょうした＿＿、テストは だめでした。",["のに","ので","から","ために"],0,"Even though I studied a lot, the test went badly.","〜のに = even though, with a feeling of disappointment."],
+["かれが くる＿＿ どうか、わかりません。",["か","が","を","と"],0,"I do not know whether he will come or not.","〜か どうか = whether or not."],
+["にほんごの べんきょうは たのしい＿＿、やくに たちます。",["し","で","たり","ても"],0,"Studying Japanese is fun, and it is also useful.","〜し lists reasons or qualities."],
+["やすみの ひは えいがを み＿＿、ほんを よんだり します。",["たり","ながら","たら","ても"],0,"On my days off I do things like watch movies and read books.","〜たり 〜たり します = do things such as A and B."],
+["きょうは しゅくだいを しなければ＿＿。",["なりません","ありません","できません","しません"],0,"I have to do my homework today.","〜なければ なりません = must do."],
+["あしたは こなくて＿＿ いいです。",["も","は","が","を"],0,"You do not have to come tomorrow.","〜なくても いいです = do not have to."],
+["この りょうりは へんな あじ＿＿ します。",["が","を","に","で"],0,"This dish has a strange taste.","あじが します = it tastes. Also においが します, おとが します."],
+["わたしは にほんの れきしに きょうみ＿＿ あります。",["が","を","に","で"],0,"I am interested in Japanese history.","〜に きょうみが あります = to be interested in."],
+["なつやすみに ふじさんに のぼろう＿＿ おもって います。",["と","を","に","が"],0,"I am thinking of climbing Mt. Fuji in the summer holidays.","Volitional form + と おもって います = I am thinking of doing."],
+["あかちゃんが ねて いる＿＿、しずかに して ください。",["あいだ","まま","ながら","ばかり"],0,"Please be quiet while the baby is sleeping.","〜て いる あいだ = during the time that."]]},
+N3:null,N2:null,N1:null};
+const LEVELS=["N5","N4","N3","N2","N1"],FORCE=location.hash==="#unlock-all",_decks={};
+function build(lv){if(_decks[lv])return _decks[lv];const n5=lv==="N5",p=n5?"":lv[1],d=n5?{V,K,G}:LVD[lv];
+  const o={vocab:{name:"Vocabulary",jp:"語彙",items:d.V.map(v=>({id:p+"v:"+v[0],front:v[0],reading:v[1],meaning:v[2]}))},
+   kanji:{name:"Kanji",jp:"漢字",items:d.K.map(k=>({id:p+"k:"+k[0],front:k[0],reading:k[1],meaning:k[2]}))},
+   grammar:{name:"Grammar",jp:"文法",items:d.G.map((g,i)=>({id:p+"g:"+i,front:g[0],opts:g[1],a:g[2],meaning:g[3],note:g[4]}))}};
+  if(n5)o.kana={name:"Kana",jp:"かな",items:[...H].map((c,i)=>({id:"h:"+c,front:c,reading:R[i],meaning:"hiragana"})).concat([...T].map((c,i)=>({id:"t:"+c,front:c,reading:R[i],meaning:"katakana"})))};
+  return _decks[lv]=o}
+const okey=(lv,k)=>lv==="N5"?k:lv+":"+k;
+const hasLv=lv=>lv==="N5"||!!LVD[lv];
+const NST=10,_st={};
+function stages(lv){if(_st[lv])return _st[lv];const d=build(lv),all=["kana","vocab","kanji","grammar"].filter(k=>d[k]).flatMap(k=>d[k].items.map(it=>[k,it])),N=all.length;
+  return _st[lv]=Array.from({length:NST},(_,i)=>all.slice(Math.round(i*N/NST),Math.round((i+1)*N/NST)))}
+const orec=(lv,i)=>(S.oni||{})[okey(lv,"s"+i)]||{};
+const beat=lv=>hasLv(lv)&&stages(lv).every((_,i)=>orec(lv,i).clear>0);
+const openLv=lv=>{const i=LEVELS.indexOf(lv);return i===0||FORCE||beat(LEVELS[i-1])};
+let DECKS=build("N5");
+const MODES=[["flash","Flashcards","Mga flashcard"],["quiz","Quiz","Pagsusulit"],["miss","Mistakes","Balikan ang mga mali"],["game","Games","Mga laro"],["story","Story","Kuwento"],["oni","Oni test","鬼テスト"],["stats","Stats","Mga marka"]];
 const KEY="jlpt-n5-progress-v1";
 let S={items:{},days:{},deck:"vocab",mode:"flash"};
 try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&j.items)S=Object.assign(S,j)}catch(e){}
+if(!LEVELS.includes(S.level)||!hasLv(S.level)||!openLv(S.level))S.level="N5";
+DECKS=build(S.level);
 if(!DECKS[S.deck])S.deck="vocab";
 if(!MODES.some(m=>m[0]===S.mode))S.mode="flash";
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -340,8 +446,8 @@ const tick=()=>{S.days[day()]=(S.days[day()]||0)+1;save();stats()};
 const mmss=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
 const gname=g=>GAMES.find(x=>x[0]===g)[1];
 const start=g=>({match:startMatch,ta:()=>run("ta"),surv:()=>run("surv"),sent:startSent})[g]();
-function best(k,v,lower){S.best=S.best||{};const o=S.best[k];if(o==null||(lower?v<o:v>o)){S.best[k]=v;save();return true}return false}
-function bestText(g){const B=S.best||{},v=g==="match"?B["match:"+gdeck()]:g==="sent"?B.sent:B[g+":"+S.deck];
+function best(k,v,lower){k=okey(S.level,k);S.best=S.best||{};const o=S.best[k];if(o==null||(lower?v<o:v>o)){S.best[k]=v;save();return true}return false}
+function bestText(g){const B=S.best||{},v=B[okey(S.level,g==="match"?"match:"+gdeck():g==="sent"?"sent":g+":"+S.deck)];
   if(v==null)return"No record yet";return"Best: "+(g==="match"?mmss(v):g==="sent"?v+" / 8":g==="ta"?v+" pts":v+" correct")}
 function gameMenu(){stop();gm=null;
   $("stage").innerHTML='<div class="meta"><span>Games · ゲーム</span><span>'+DECKS[S.deck].name+' deck</span></div><div class="gm">'+GAMES.map(g=>'<button class="gbtn" data-g="'+g[0]+'"><b>'+g[1]+'</b><small>'+g[2]+'</small><span>'+g[3]+'</span><em>'+bestText(g[0])+'</em></button>').join("")+'</div><p class="sub">'+(S.deck==="grammar"?"Match pairs uses the Vocabulary deck when Grammar is selected. ":"")+'Games use every item in the deck, including cleared ones.</p>';
@@ -523,21 +629,46 @@ function storyPlay(ci){stop();const c=ST[ci],n=c.sc.length,g=gm={k:"story",i:0,s
         say(w[4],w[5]);$("fb").innerHTML='<b class="x">Not quite · Mali.</b> Try again · Subukan ulit.'}})};
   walk()}
 function oniFace(m){return'<svg class="oni" viewBox="0 0 16 16" role="img" aria-label="Oni">'+r(2,0,2,4,"#ffd23f")+r(12,0,2,4,"#ffd23f")+r(1,3,14,12,"#e0312b")+r(3,5,4,1,EY)+r(9,5,4,1,EY)+r(4,7,2,2,"#fff")+r(10,7,2,2,"#fff")+r(5,8,1,1,EY)+r(10,8,1,1,EY)+r(4,11,8,m?3:1,EY)+r(5,11,1,2,"#fff")+r(10,11,1,2,"#fff")+'</svg>'}
-function oniMenu(){stop();gm=null;const O=S.oni||{},rows=Object.keys(DECKS).map(k=>[k,DECKS[k].name+" · "+DECKS[k].jp,DECKS[k].items.length]);rows.push(["all","All decks · ぜんぶ",rows.reduce((n,x)=>n+x[2],0)]);
-  $("stage").innerHTML='<div class="meta"><span>Oni test · 鬼テスト</span><span>One mistake = game over</span></div>'+oniFace()+'<p class="sub">Every question in the deck, in random order. One wrong answer and you start again from question 1. · Isang mali, ulit mula sa simula!</p><div class="gm">'+rows.map(x=>{const o=O[x[0]]||{};return'<button class="gbtn" data-o="'+x[0]+'"><b>'+x[1]+'</b><span>'+x[2]+' questions</span><em>'+(o.clear?"Cleared × "+o.clear:o.best?"Best: "+o.best+" / "+x[2]:"Not tried yet")+'</em></button>'}).join("")+'</div>';
-  document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>oniPlay(b.dataset.o))}
-function oniPlay(key){stop();const src=key==="all"?Object.keys(DECKS).flatMap(k=>DECKS[k].items.map(it=>[k,it])):DECKS[key].items.map(it=>[key,it]),list=shuffle(src),n=list.length,name=key==="all"?"All decks":DECKS[key].name,g=gm={k:"oni",i:0};
-  const end=(clear,q)=>{S.oni=S.oni||{};const o=S.oni[key]=S.oni[key]||{best:0,clear:0},nb=g.i>o.best;if(nb)o.best=g.i;if(clear)o.clear++;save();gm=null;
-    $("stage").innerHTML='<div class="meta"><span>Oni test · '+name+'</span><span>'+(clear?"Clear":"Game over")+'</span></div>'+oniFace(!clear)+'<div class="score" style="font-size:48px">'+(clear?"CLEAR!":"GAME OVER")+'</div><p class="back">'+(clear?"おにを たおした！ · You beat the oni!":"おにに まけた… · The oni wins.")+'<em>'+(clear?"All "+n+" questions correct in a row.":"You missed question "+(g.i+1)+" of "+n+"."+(nb?" New best: "+g.i+" in a row.":" Best: "+o.best+" in a row."))+'</em></p>'+(q?'<div class="fb"><b class="x">Correct answer:</b> '+q.why+'</div>':"")+'<div class="row"><button class="go" id="re">'+(clear?"Play again":"Start again from question 1")+'<small>Ulit mula sa simula</small></button><button id="om">Back<small>Bumalik</small></button></div>';
-    $("re").onclick=()=>oniPlay(key);$("om").onclick=oniMenu};
-  const ask=()=>{if(gm!==g)return;if(g.i>=n)return end(true);const dk=list[g.i][0],keep=S.deck;S.deck=dk;const q=makeQ(list[g.i][1],DECKS[dk].items);S.deck=keep;let lock=false;
+const stampH=(o,big)=>(o&&o.clear?'<span class="stamp'+(big?" big":"")+'">合格</span>':"")+(o&&o.perfect?'<span class="stamp gold'+(big?" big":"")+'">一発</span>':"");
+function oniMenu(){stop();gm=null;const st=stages(S.level),N=st.reduce((a,x)=>a+x.length,0),cl=st.filter((_,i)=>orec(S.level,i).clear).length,pf=st.filter((_,i)=>orec(S.level,i).perfect).length;
+  $("stage").innerHTML='<div class="meta"><span>Oni test · 鬼テスト</span><span>1 mistake = game over</span></div>'+oniFace()+'<p class="sub">All '+N+" "+S.level+' questions in '+NST+' stages. One mistake is game over and the stage starts again, so a stage is cleared only by answering every question in it correctly. Clear every stage to open the next level. 合格 = cleared, 一発 = cleared on the first try. · Isang mali, ulit ang stage!</p><div class="hud"><span><span class="stamp">合格</span>'+cl+" / "+NST+'</span><span><span class="stamp gold">一発</span>'+pf+" / "+NST+'</span></div><div class="gm st">'+st.map((x,i)=>{const o=orec(S.level,i),open=i===0||FORCE||orec(S.level,i-1).clear,lab=[...new Set(x.map(y=>DECKS[y[0]].name))].join(" + ");return'<button class="gbtn" data-o="'+i+'"'+(open?"":" disabled")+'><b>Stage '+(i+1)+'</b><span>'+lab+'</span><span>'+x.length+' questions</span><em>'+(stampH(o)||(!open?"Clear Stage "+i+" first":o.best?"Best: "+o.best+" / "+x.length:"Not tried yet"))+'</em></button>'}).join("")+'</div>';
+  document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>oniPlay(+b.dataset.o))}
+function roll(pf,lines,done){const tok=gm={k:"roll"},go=()=>{if(gm!==tok)return;gm=null;done()},rm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const cast=pf?spr("ken",14,1,"happy")+spr("mom",40,1,"happy")+spr("hana",68,1,"happy")+spr("dog",96,1,"happy")+spr("cat",122,1,"happy"):spr("hana",58,1,"happy")+spr("dog",90,1,"happy");
+  const cf=pf?Array.from({length:22},(_,i)=>'<i class="cf" style="left:'+(i*4.6+1)+'%;background:'+["#ffd23f","#f0336b","#12b5c9","#6a48f2","#fff"][i%5]+";animation-delay:"+(-(i*37%24)/10)+'s"></i>').join(""):"";
+  $("stage").innerHTML='<div class="meta"><span>Oni test</span><span>'+(pf?"First-try ending":"Ending")+'</span></div><div class="roll'+(pf?" gold":"")+'">'+scene("park",cast)+'<div class="rollwin">'+cf+'<div class="rolltrack" id="rt">'+lines.map(l=>'<p'+(l[1]?' class="h"':"")+'>'+l[0]+'</p>').join("")+'</div></div></div><div class="row"><button id="skip">'+(rm?"Continue":"Skip")+'<small>'+(rm?"Susunod":"Laktawan")+'</small></button></div>';
+  $("rt").addEventListener("animationend",go);$("skip").onclick=go}
+function oniPlay(si){stop();const lv=S.level,st=stages(lv),list=shuffle(st[si]),n=list.length,name="Stage "+(si+1),g=gm={k:"oni",i:0};
+  const finish=(clear,q)=>{S.oni=S.oni||{};const ok=okey(lv,"s"+si),was=beat(lv),o=S.oni[ok]=S.oni[ok]||{best:0,clear:0},nb=g.i>o.best,att=(o.fails||0)+1,pf=clear&&att===1;o.tries=(o.tries||0)+1;if(nb)o.best=g.i;if(clear){o.clear++;o.fails=0;if(pf)o.perfect=(o.perfect||0)+1}else o.fails=att;save();
+    const nl=LEVELS[LEVELS.indexOf(lv)+1],un=clear&&!was&&beat(lv),allpf=clear&&st.every((_,i)=>orec(lv,i).perfect),more=si+1<NST;
+    const result=()=>{gm=null;
+      $("stage").innerHTML='<div class="meta"><span>Oni test · '+name+'</span><span>'+(clear?"Clear":"Game over")+'</span></div>'+(clear?'<div><span class="stamp big pon'+(pf?" gold":"")+'">'+(pf?"一発":"合格")+'</span></div>':oniFace(true))+'<div class="score'+(pf?" pf":"")+'" style="font-size:48px">'+(pf?"FIRST TRY!":clear?"CLEAR!":"GAME OVER")+'</div><p class="back">'+(pf?"いっぱつ クリア！ おにが ないている。 · Cleared on the first try! The oni is crying.":clear?"おにを たおした！ · You beat the oni!":"おにに まけた… · The oni wins.")+'<em>'+(clear?"All "+n+" questions correct in a row"+(pf?".":", on attempt "+att+". Clear it again without a game over for the gold 一発 stamp."):"You missed question "+(g.i+1)+" of "+n+". "+(nb?"New best: ":"Best: ")+o.best+" in a row. The stage starts again from question 1.")+'</em></p>'+(q?'<div class="fb"><b class="x">Correct answer:</b> '+q.why+'</div>':"")+(un?'<p class="back" style="color:var(--vio)">'+lv+" complete! "+(nl?nl+(hasLv(nl)?" is now open! · Bukas na ang "+nl+"!":" is coming soon."):"")+'</p>':"")+(allpf?'<p class="back score pf" style="font-size:22px;margin:6px 0">鬼マスター · Oni master: every stage on the first try!</p>':"")+'<div class="row">'+(un&&nl&&hasLv(nl)?'<button class="go" id="golv">Go to '+nl+'<small>Susunod na level</small></button>':"")+(clear&&more?'<button class="go" id="ns">Stage '+(si+2)+'<small>Susunod na stage</small></button>':"")+'<button'+(clear?"":' class="go"')+' id="re">'+(clear?"Play again":"Try this stage again")+'<small>Ulitin</small></button><button id="om">All stages<small>Lahat ng stage</small></button></div>';
+      $("re").onclick=()=>oniPlay(si);$("om").onclick=oniMenu;if($("ns"))$("ns").onclick=()=>oniPlay(si+1);if($("golv"))$("golv").onclick=()=>setLv(nl);render0()};
+    if(!clear)return result();
+    const tail=(un?[[lv+" complete!",1],["All "+NST+" stages cleared."],[nl?(hasLv(nl)?nl+" is now open!":nl+" is coming soon."):"You finished every level!"]]:[]).concat(allpf?[["鬼マスター",1],["Oni master: every stage on the first try!"]]:[]);
+    const L=(pf?[["いっぱつ クリア！",1],["Cleared on the first try!"],["Oni test · "+lv+" · "+name],["Questions",1],[n+" out of "+n],["Attempts",1],["1"],["The oni",1],["おには ないて、やまへ かえりました。"],["The oni cried and went back to the mountains."],["Cast",1],["ハナ · Hana"],["ケンさん · Ken"],["おかあさん · Mom"],["いぬ · The dog"],["ねこ · The cat"],["おに · The oni"],["Special thanks",1],["You, for studying every day"],["Stamp",1],["一発 · First try"]]
+      :[[name+" clear!",1],["おにを たおした！ · You beat the oni!"],["Oni test · "+lv],["Questions",1],[n+" out of "+n],["Attempts",1],[att+""],["Cast",1],["ハナ · Hana"],["いぬ · The dog"],["おに · The oni"],["Stamp",1],["合格 · Passed"]]).concat(tail,pf?[["おめでとうございます！",1],["Congratulations! · Binabati kita!"]]:[["おつかれさまでした！",1],["Good work! · Magaling!"]]);
+    roll(pf,L,result)};
+  const ask=()=>{if(gm!==g)return;if(g.i>=n)return finish(true);const cur=list[g.i],dk=cur[0],keep=S.deck;S.deck=dk;const q=makeQ(cur[1],DECKS[dk].items);S.deck=keep;let lock=false;
     $("stage").innerHTML='<div class="meta"><span>Oni test · '+name+'</span><span>Question '+(g.i+1)+" of "+n+'</span></div><div class="bar"><i style="transition:none;background:#e0312b;width:'+g.i/n*100+'%"></i></div>'
       +'<div class="sq'+(q.html.includes("clamp(")?'" style="cursor:default;width:min(100%,190px)"':' wide" style="cursor:default"')+'>'+q.html+'</div><div class="sub">'+q.sub+'</div><div class="ask">'+q.ask+'</div>'
       +'<div class="opts">'+q.opts.map((o,i)=>'<button class="opt" data-i="'+i+'"><i>'+(i+1)+'</i><span>'+o+'</span></button>').join("")+'</div>';
     const bs=[...document.querySelectorAll(".opt")];
-    bs.forEach(b=>b.onclick=()=>{if(gm!==g||lock)return;lock=true;const ok=+b.dataset.i===q.a;tick();bs[q.a].classList.add("right");
-      if(ok){g.i++;setTimeout(ask,250)}else{b.classList.add("wrong");setTimeout(()=>{if(gm===g)end(false,q)},800)}})};
+    bs.forEach(b=>b.onclick=()=>{if(gm!==g||lock)return;lock=true;const ok=+b.dataset.i===q.a;tick();bs[q.a].classList.add("right");bs.forEach(o=>o.disabled=true);
+      if(ok){g.i++;return setTimeout(ask,250)}
+      b.classList.add("wrong");setTimeout(()=>{if(gm===g)finish(false,q)},900)})};
   ask()}
+function statsView(){stop();gm=null;const ds=Object.keys(S.days),tot=ds.reduce((a,k)=>a+S.days[k],0);let c=0,w=0;for(const k in S.items){c+=S.items[k].c||0;w+=S.items[k].w||0}
+  const wk=o=>{let a=0;for(let i=o;i<o+7;i++)a+=S.days[day(i)]||0;return a},tw=wk(0),lw=wk(7);
+  const d14=Array.from({length:14},(_,i)=>{const o=13-i,dt=new Date(Date.now()-o*864e5);return{v:S.days[day(o)]||0,l:(dt.getMonth()+1)+"/"+dt.getDate(),o}}),mx=Math.max(1,...d14.map(x=>x.v));
+  const st=stages(S.level),cl=st.filter((_,i)=>orec(S.level,i).clear).length,pf=st.filter((_,i)=>orec(S.level,i).perfect).length,tries=st.reduce((a,_,i)=>a+(orec(S.level,i).tries||0),0);
+  const all=LEVELS.filter(hasLv).flatMap(l=>Object.values(build(l)).flatMap(d=>d.items)),worst=all.filter(x=>S.items[x.id]&&S.items[x.id].w>0).sort((a,b)=>S.items[b.id].w-S.items[a.id].w).slice(0,5);
+  const tile=(v,l)=>'<div class="tile"><b>'+v+'</b><span>'+l+'</span></div>';
+  $("stage").innerHTML='<div class="meta"><span>Stats · せいせき</span><span>'+S.level+'</span></div><div class="tiles4">'+tile($("sStreak").textContent,"day streak")+tile(ds.length,"days studied")+tile(tot,"answers in total")+tile(c+w?Math.round(c/(c+w)*100)+"%":"–","quiz accuracy")+'</div>'
+    +'<h3 class="sh">'+(tw>lw&&lw?"This week you answered "+tw+", "+(tw-lw)+" more than last week":tw?"This week you answered "+tw+(lw?", last week "+lw:""):"No answers yet this week")+'</h3><div class="days" role="img" aria-label="Answers per day, last 14 days">'+d14.map(x=>'<div class="dcol" title="'+x.l+": "+x.v+' answers"><span>'+(x.v&&(x.v===mx||x.o===0)?x.v:"")+'</span><i style="height:'+Math.max(x.v?4:1,x.v/mx*100)+'%"'+(x.o===0?' class="now"':"")+'></i><small>'+(x.o%2?"":x.l)+'</small></div>').join("")+'</div><p class="sub">Answers per day, last 14 days. Today is the dark bar.</p>'
+    +'<h3 class="sh">Cleared in each '+S.level+' deck</h3>'+Object.values(DECKS).map(d=>{const n=d.items.filter(done).length,pc=n/d.items.length*100;return'<div class="drow"><span>'+d.name+'</span><div class="bar"><i style="width:'+pc+'%"></i></div><b>'+n+" / "+d.items.length+'</b></div>'}).join("")
+    +'<h3 class="sh">Oni test · '+S.level+'</h3><div class="hud"><span><span class="stamp">合格</span>'+cl+" / "+NST+'</span><span><span class="stamp gold">一発</span>'+pf+" / "+NST+'</span></div><p class="sub">合格 = stages cleared. 一発 = cleared on the first try. '+tries+(tries===1?" attempt":" attempts")+' so far.</p>'
+    +'<h3 class="sh">Most missed</h3>'+(worst.length?worst.map(x=>'<div class="drow miss"><span class="big">'+(x.opts?sent(x.front,x.opts[x.a]):x.front)+'</span><em>'+(x.opts?x.meaning:(x.reading!==x.front?x.reading+" · ":"")+x.meaning)+'</em><b>'+S.items[x.id].w+'×</b></div>').join("")+'<p class="sub">Practise these under Mistakes.</p>':'<p class="sub">No mistakes recorded yet.</p>')}
 function stats(){
   let st=0;const start=S.days[day()]?0:1;for(let i=start;S.days[day(i)];i++)st++;
   let tot=0,ok=0,h="";
@@ -546,14 +677,19 @@ function stats(){
   $("prog").innerHTML=h;$("sStreak").textContent=st;$("sToday").textContent=S.days[day()]||0;$("sLearn").textContent=Math.floor(ok/tot*100)+"%";
   const cd=DECKS[S.deck],cn=cd.items.filter(done).length,cp=Math.floor(cn/cd.items.length*100);$("achName").textContent=cd.name+" · "+cd.jp;$("achNum").textContent=cn+" / "+cd.items.length+" cleared · "+cp+"%";$("achBar").style.width=cp+"%";
 }
-function render(){
+function setLv(lv){if(!hasLv(lv)||!openLv(lv))return;S.level=lv;DECKS=build(lv);if(!DECKS[S.deck])S.deck="vocab";cur=null;save();render();window.scrollTo(0,0)}
+function render0(){
+  $("hT").textContent="JLPT "+S.level+" Study";$("hS").textContent="日本語能力試験 "+S.level+" · Mag-aral ng Nihongo araw-araw";
+  $("lvls").innerHTML=LEVELS.map(l=>{const h=hasLv(l),o=h&&openLv(l);return'<button data-l="'+l+'" aria-pressed="'+(S.level===l)+'"'+(o?"":" disabled")+'>'+l+'<small>'+(!h?"Soon":!o?"Locked":beat(l)?"Cleared":"Open")+'</small></button>'}).join("");
+  document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>setLv(b.dataset.l))}
+function render(){render0();
   $("tabs").innerHTML=MODES.map(m=>'<button data-m="'+m[0]+'" aria-pressed="'+(S.mode===m[0])+'">'+m[1]+'<small>'+m[2]+'</small></button>').join("");
   $("decks").innerHTML=Object.keys(DECKS).map(k=>'<button data-d="'+k+'" aria-pressed="'+(S.deck===k)+'">'+DECKS[k].name+'<small>'+DECKS[k].jp+'</small></button>').join("");
   document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;save();render()});
   document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{S.deck=b.dataset.d;cur=null;save();render()});
   flipped=false;stop();gm=null;stats();
-  const st=S.mode==="story"||S.mode==="oni";$("decks").hidden=st;document.querySelector(".ach").hidden=st;$("achBar").parentNode.hidden=st;
-  if(S.mode==="flash")flash();else if(S.mode==="game")gameMenu();else if(S.mode==="story")storyMenu();else if(S.mode==="oni")oniMenu();else startQuiz();
+  const st=S.mode==="story"||S.mode==="oni"||S.mode==="stats";$("decks").hidden=st;document.querySelector(".ach").hidden=st;$("achBar").parentNode.hidden=st;
+  if(S.mode==="flash")flash();else if(S.mode==="game")gameMenu();else if(S.mode==="story")storyMenu();else if(S.mode==="oni")oniMenu();else if(S.mode==="stats")statsView();else startQuiz();
 }
 let armed=0;
 $("reset").onclick=()=>{if(Date.now()-armed<4000){S.items={};S.days={};save();$("reset").textContent="Reset progress";armed=0;cur=null;render()}else{armed=Date.now();$("reset").textContent="Tap again to erase all progress"}};
