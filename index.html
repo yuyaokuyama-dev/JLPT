@@ -123,6 +123,8 @@ button[aria-pressed=true] small{color:inherit}
 @keyframes leave{to{transform:translateX(130px)}}
 @keyframes flash{0%,40%,80%{filter:invert(1)}20%,60%,100%{filter:none}}
 @keyframes pop{0%{opacity:0;transform:scale(.3)}12%{opacity:1;transform:scale(1.12)}22%,65%{opacity:1;transform:scale(1)}100%{opacity:.3;transform:scale(1)}}
+.oni{display:block;width:96px;height:96px;margin:12px auto 0}
+.oni rect{shape-rendering:crispEdges}
 .hud{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:19px;margin-top:8px;font-variant-numeric:tabular-nums}
 .hearts{color:var(--shu);letter-spacing:3px}
 .mg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -221,7 +223,7 @@ const DECKS={
  grammar:{name:"Grammar",jp:"文法",items:G.map((g,i)=>({id:"g:"+i,front:g[0],opts:g[1],a:g[2],meaning:g[3],note:g[4]}))},
  kana:{name:"Kana",jp:"かな",items:[...H].map((c,i)=>({id:"h:"+c,front:c,reading:R[i],meaning:"hiragana"})).concat([...T].map((c,i)=>({id:"t:"+c,front:c,reading:R[i],meaning:"katakana"})))}
 };
-const MODES=[["flash","Flashcards","Mga flashcard"],["quiz","Quiz","Pagsusulit"],["miss","Mistakes","Balikan ang mga mali"],["game","Games","Mga laro"],["story","Story","Kuwento"]];
+const MODES=[["flash","Flashcards","Mga flashcard"],["quiz","Quiz","Pagsusulit"],["miss","Mistakes","Balikan ang mga mali"],["game","Games","Mga laro"],["story","Story","Kuwento"],["oni","Oni test","鬼テスト"]];
 const KEY="jlpt-n5-progress-v1";
 let S={items:{},days:{},deck:"vocab",mode:"flash"};
 try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&j.items)S=Object.assign(S,j)}catch(e){}
@@ -520,6 +522,22 @@ function storyPlay(ci){stop();const c=ST[ci],n=c.sc.length,g=gm={k:"story",i:0,s
       else{first=false;b.classList.add("wrong");b.disabled=true;pose("bite");again(document.querySelector(".mk.ng"),"on");again(document.querySelector(".scn"),"hit");
         say(w[4],w[5]);$("fb").innerHTML='<b class="x">Not quite · Mali.</b> Try again · Subukan ulit.'}})};
   walk()}
+function oniFace(m){return'<svg class="oni" viewBox="0 0 16 16" role="img" aria-label="Oni">'+r(2,0,2,4,"#ffd23f")+r(12,0,2,4,"#ffd23f")+r(1,3,14,12,"#e0312b")+r(3,5,4,1,EY)+r(9,5,4,1,EY)+r(4,7,2,2,"#fff")+r(10,7,2,2,"#fff")+r(5,8,1,1,EY)+r(10,8,1,1,EY)+r(4,11,8,m?3:1,EY)+r(5,11,1,2,"#fff")+r(10,11,1,2,"#fff")+'</svg>'}
+function oniMenu(){stop();gm=null;const O=S.oni||{},rows=Object.keys(DECKS).map(k=>[k,DECKS[k].name+" · "+DECKS[k].jp,DECKS[k].items.length]);rows.push(["all","All decks · ぜんぶ",rows.reduce((n,x)=>n+x[2],0)]);
+  $("stage").innerHTML='<div class="meta"><span>Oni test · 鬼テスト</span><span>One mistake = game over</span></div>'+oniFace()+'<p class="sub">Every question in the deck, in random order. One wrong answer and you start again from question 1. · Isang mali, ulit mula sa simula!</p><div class="gm">'+rows.map(x=>{const o=O[x[0]]||{};return'<button class="gbtn" data-o="'+x[0]+'"><b>'+x[1]+'</b><span>'+x[2]+' questions</span><em>'+(o.clear?"Cleared × "+o.clear:o.best?"Best: "+o.best+" / "+x[2]:"Not tried yet")+'</em></button>'}).join("")+'</div>';
+  document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>oniPlay(b.dataset.o))}
+function oniPlay(key){stop();const src=key==="all"?Object.keys(DECKS).flatMap(k=>DECKS[k].items.map(it=>[k,it])):DECKS[key].items.map(it=>[key,it]),list=shuffle(src),n=list.length,name=key==="all"?"All decks":DECKS[key].name,g=gm={k:"oni",i:0};
+  const end=(clear,q)=>{S.oni=S.oni||{};const o=S.oni[key]=S.oni[key]||{best:0,clear:0},nb=g.i>o.best;if(nb)o.best=g.i;if(clear)o.clear++;save();gm=null;
+    $("stage").innerHTML='<div class="meta"><span>Oni test · '+name+'</span><span>'+(clear?"Clear":"Game over")+'</span></div>'+oniFace(!clear)+'<div class="score" style="font-size:48px">'+(clear?"CLEAR!":"GAME OVER")+'</div><p class="back">'+(clear?"おにを たおした！ · You beat the oni!":"おにに まけた… · The oni wins.")+'<em>'+(clear?"All "+n+" questions correct in a row.":"You missed question "+(g.i+1)+" of "+n+"."+(nb?" New best: "+g.i+" in a row.":" Best: "+o.best+" in a row."))+'</em></p>'+(q?'<div class="fb"><b class="x">Correct answer:</b> '+q.why+'</div>':"")+'<div class="row"><button class="go" id="re">'+(clear?"Play again":"Start again from question 1")+'<small>Ulit mula sa simula</small></button><button id="om">Back<small>Bumalik</small></button></div>';
+    $("re").onclick=()=>oniPlay(key);$("om").onclick=oniMenu};
+  const ask=()=>{if(gm!==g)return;if(g.i>=n)return end(true);const dk=list[g.i][0],keep=S.deck;S.deck=dk;const q=makeQ(list[g.i][1],DECKS[dk].items);S.deck=keep;let lock=false;
+    $("stage").innerHTML='<div class="meta"><span>Oni test · '+name+'</span><span>Question '+(g.i+1)+" of "+n+'</span></div><div class="bar"><i style="transition:none;background:#e0312b;width:'+g.i/n*100+'%"></i></div>'
+      +'<div class="sq'+(q.html.includes("clamp(")?'" style="cursor:default;width:min(100%,190px)"':' wide" style="cursor:default"')+'>'+q.html+'</div><div class="sub">'+q.sub+'</div><div class="ask">'+q.ask+'</div>'
+      +'<div class="opts">'+q.opts.map((o,i)=>'<button class="opt" data-i="'+i+'"><i>'+(i+1)+'</i><span>'+o+'</span></button>').join("")+'</div>';
+    const bs=[...document.querySelectorAll(".opt")];
+    bs.forEach(b=>b.onclick=()=>{if(gm!==g||lock)return;lock=true;const ok=+b.dataset.i===q.a;tick();bs[q.a].classList.add("right");
+      if(ok){g.i++;setTimeout(ask,250)}else{b.classList.add("wrong");setTimeout(()=>{if(gm===g)end(false,q)},800)}})};
+  ask()}
 function stats(){
   let st=0;const start=S.days[day()]?0:1;for(let i=start;S.days[day(i)];i++)st++;
   let tot=0,ok=0,h="";
@@ -534,8 +552,8 @@ function render(){
   document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;save();render()});
   document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{S.deck=b.dataset.d;cur=null;save();render()});
   flipped=false;stop();gm=null;stats();
-  const st=S.mode==="story";$("decks").hidden=st;document.querySelector(".ach").hidden=st;$("achBar").parentNode.hidden=st;
-  if(S.mode==="flash")flash();else if(S.mode==="game")gameMenu();else if(S.mode==="story")storyMenu();else startQuiz();
+  const st=S.mode==="story"||S.mode==="oni";$("decks").hidden=st;document.querySelector(".ach").hidden=st;$("achBar").parentNode.hidden=st;
+  if(S.mode==="flash")flash();else if(S.mode==="game")gameMenu();else if(S.mode==="story")storyMenu();else if(S.mode==="oni")oniMenu();else startQuiz();
 }
 let armed=0;
 $("reset").onclick=()=>{if(Date.now()-armed<4000){S.items={};S.days={};save();$("reset").textContent="Reset progress";armed=0;cur=null;render()}else{armed=Date.now();$("reset").textContent="Tap again to erase all progress"}};
